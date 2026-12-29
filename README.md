@@ -9,9 +9,10 @@ needs. Nothing in here is tied to a particular org or company.
 
 ## Agents
 
-| Agent                                            | For       | What it does                                                                                                                  |
-| ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [Verification_Agent](agents/Verification_Agent/) | Customers | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents. |
+| Agent                                                  | For       | What it does                                                                                                                  |
+| ------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [Verification_Agent](agents/Verification_Agent/)       | Customers | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents. |
+| [Case_Resolution_Agent](agents/Case_Resolution_Agent/) | Customers | Verifies the customer by email code, shows the status of their own cases, and hands over to a person when needed.             |
 
 Next: the [top 20 use cases](docs/USE-CASE-ROADMAP.md) we plan to add.
 

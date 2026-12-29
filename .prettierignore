@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+mdapi-out/
+tmp/
+.sf/
+.sfdx/
+
+# Salesforce-generated agent planner graphs (base64 blobs, not prettier-parseable)
+**/genAiPlannerBundles/**/agentGraph/**
+
+# Agent Script sources are a custom format with no Prettier parser
+**/*.agent

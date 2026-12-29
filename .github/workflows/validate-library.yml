@@ -1,0 +1,78 @@
+name: Validate Library
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate library structure & naming conventions
+        run: ./scripts/validate-library.sh
+
+      - name: Install Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Verify metadata resolves (source convert)
+        run: sf project convert source --output-dir /tmp/mdapi-out
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Prettier formatting
+        run: npm run prettier:verify
+
+  code-analyzer:
+    name: code-analyzer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The Code Analyzer 'flow' engine (flowtest) requires Python 3.10+.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Salesforce CLI + Code Analyzer
+        run: |
+          npm install -g @salesforce/cli
+          sf plugins install code-analyzer
+
+      - name: Run Code Analyzer (fail on High severity and above)
+        run: >
+          sf code-analyzer run
+          --workspace agents
+          --severity-threshold 2
+          --output-file code-analyzer-report.html
+
+      - name: Upload Code Analyzer report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-analyzer-report
+          path: code-analyzer-report.html
+          if-no-files-found: ignore

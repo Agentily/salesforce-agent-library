@@ -1,0 +1,15 @@
+# Code owners for the Salesforce Agent Library.
+# A maintainer review is required on every PR that touches these paths.
+# GitHub auto-requests these owners as reviewers (enforced when branch
+# protection has "Require review from Code Owners" enabled).
+
+# Everything, by default
+*                   @Agentily
+
+# Agent packages — a library maintainer reviews structure, security, and README
+/agents/            @Agentily
+
+# Governance-critical files
+/scripts/           @Agentily
+/CONTRIBUTING.md    @Agentily
+/.github/           @Agentily

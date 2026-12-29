@@ -1,0 +1,17 @@
+{
+  "name": "salesforce-agent-library",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "description": "Governance and formatting tooling for the Salesforce Agent Library",
+  "scripts": {
+    "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
+    "prettier:verify": "prettier --check \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
+    "validate:library": "./scripts/validate-library.sh"
+  },
+  "devDependencies": {
+    "@prettier/plugin-xml": "^3.4.1",
+    "prettier": "^3.3.3",
+    "prettier-plugin-apex": "^2.2.6"
+  }
+}

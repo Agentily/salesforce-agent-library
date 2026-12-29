@@ -1,0 +1,17 @@
+Salesforce Agent Library
+
+This product includes files adapted from the following works, each licensed
+under the Apache License, Version 2.0:
+
+- agents/Local_Info_Agent
+  Adapted from https://github.com/forcedotcom/afdx-pro-code-testdrive
+  Copyright Salesforce, Inc.
+
+- agents/Customer_Service_Agent
+  Adapted from https://github.com/trailheadapps/agent-script-recipes
+  Copyright Salesforce, Inc.
+
+The README in each folder describes what was changed.
+
+This is an independent project. It is not affiliated with, endorsed by or
+supported by Salesforce, Inc.

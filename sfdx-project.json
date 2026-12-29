@@ -1,0 +1,12 @@
+{
+  "packageDirectories": [
+    {
+      "path": "agents",
+      "default": true
+    }
+  ],
+  "name": "salesforce-agent-library",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "66.0"
+}

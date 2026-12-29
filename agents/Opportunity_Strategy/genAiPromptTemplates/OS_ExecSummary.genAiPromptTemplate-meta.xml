@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <developerName>OS_ExecSummary</developerName>
+    <masterLabel>OS Exec Summary</masterLabel>
+    <activeVersionIdentifier
+  >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</activeVersionIdentifier>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content
+    >You are preparing an executive summary of a sales opportunity for leadership. Using the deal context and win strategy below, write a crisp summary covering: deal overview, current status and stage, key risks, and the plan to win. Use short paragraphs or bullets, under 200 words. Ground everything in the provided context; do not speculate.
+
+Deal context:
+{!$Input:oppContext}
+
+Win strategy:
+{!$Input:winStrategy}</content>
+        <inputs>
+            <apiName>oppContext</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Opp Context</masterLabel>
+            <referenceName>Input:oppContext</referenceName>
+            <required>false</required>
+        </inputs>
+        <inputs>
+            <apiName>winStrategy</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Win Strategy</masterLabel>
+            <referenceName>Input:winStrategy</referenceName>
+            <required>false</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <status>Published</status>
+        <versionIdentifier
+    >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

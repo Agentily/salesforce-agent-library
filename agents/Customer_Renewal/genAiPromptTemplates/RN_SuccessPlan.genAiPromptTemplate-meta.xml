@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <developerName>RN_SuccessPlan</developerName>
+    <masterLabel>RN Success Plan</masterLabel>
+    <activeVersionIdentifier
+  >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</activeVersionIdentifier>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content
+    >You are a customer-success manager building a renewal success plan. Using the account health and support history below, produce a structured plan with these sections: (1) Renewal Risks — what could jeopardize the renewal; (2) Goals — the outcomes to secure before renewal; (3) Milestones — concrete steps with rough timing over the next 90 days; (4) Success Metrics — how to measure health improvement. Keep it under 250 words and ground every point in the provided context.
+
+Account health:
+{!$Input:healthSummary}
+
+Support history:
+{!$Input:supportSummary}</content>
+        <inputs>
+            <apiName>healthSummary</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Health Summary</masterLabel>
+            <referenceName>Input:healthSummary</referenceName>
+            <required>false</required>
+        </inputs>
+        <inputs>
+            <apiName>supportSummary</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Support Summary</masterLabel>
+            <referenceName>Input:supportSummary</referenceName>
+            <required>false</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <status>Published</status>
+        <versionIdentifier
+    >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

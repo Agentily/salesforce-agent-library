@@ -15,6 +15,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [Case_Resolution_Agent](agents/Case_Resolution_Agent/)   | Customers | Verifies the customer by email code, shows the status of their own cases, and hands over to a person when needed.                          |
 | [Customer_Service_Agent](agents/Customer_Service_Agent/) | Customers | Classifies an issue, suggests an article, then creates or escalates a case. Article search returns sample data until you connect your own. |
 | [FAQ_Escalation_Agent](agents/FAQ_Escalation_Agent/)     | Customers | Answers only from the approved answers you fill in, and hands over to a person when it has none.                                           |
+| [Local_Info_Agent](agents/Local_Info_Agent/)             | Customers | Gives weather and opening hours for a fictional resort. Uses sample data; shows Apex and Flow actions together.                            |
 
 Next: the [top 20 use cases](docs/USE-CASE-ROADMAP.md) we plan to add.
 

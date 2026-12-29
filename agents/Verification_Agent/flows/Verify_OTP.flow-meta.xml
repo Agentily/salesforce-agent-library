@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description
+    >Copies the current attempt count from the Contact record and adds 1. The updated count is used by the next DML update and the max-attempts decision.</description>
+        <name>Increment_Failed_Attempts</name>
+        <label>Increment Failed Attempts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varAttempts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference
+        >varContact.Verification_Attempts__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varAttempts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Max_Attempts_Reached_Check</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description
+    >Sets FailureReason after a wrong code when the account is now locked (3rd failure). IsValid remains false.</description>
+        <name>Set_Account_Locked_After_Max_Error</name>
+        <label>Set Account Locked After Max Attempts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>FailureReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >Incorrect code. Your account has been locked after 3 failed attempts. Please contact support.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Sets FailureReason when Verification_Locked__c is true. Instructs the customer to contact support. IsValid remains false.</description>
+        <name>Set_Account_Locked_Error</name>
+        <label>Set Account Locked Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>FailureReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >Your account has been locked after too many failed attempts. Please contact support to unlock it.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Sets FailureReason when the OTP has passed its 10-minute validity window. The customer can ask the agent to resend a new code.</description>
+        <name>Set_Code_Expired_Error</name>
+        <label>Set Code Expired Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>FailureReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >Your code has expired. Please ask me to send a new verification code.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Sets FailureReason when no Contact exists for the supplied email. IsValid remains false.</description>
+        <name>Set_Contact_Not_Found_Error</name>
+        <label>Set Contact Not Found Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>FailureReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >No account was found for that email address.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Marks the verification as successful. The agent reads IsValid = true and transitions to the customer_service subagent.</description>
+        <name>Set_Is_Valid_True</name>
+        <label>Set Is Valid True</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>IsValid</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Sets FailureReason when the code does not match and the account is not yet locked. Reminds the customer how many attempts remain is left to the agent&apos;s discretion.</description>
+        <name>Set_Wrong_Code_Error</name>
+        <label>Set Wrong Code Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>FailureReason</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >That code is incorrect. Please check your email and try again.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description
+    >Gate 2 — Blocks verification when Verification_Locked__c is true (set after 3 consecutive failures). Prevents brute-force attempts.</description>
+        <name>Account_Locked_Check</name>
+        <label>Account Locked?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Code_Match_Check</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Locked</defaultConnectorLabel>
+        <rules>
+            <name>Is_Locked</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >varContact.Verification_Locked__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Account_Locked_Error</targetReference>
+            </connector>
+            <label>Locked</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Gate 3 — Compares the customer-supplied OtpCode against the value stored in Contact.Verification_Code__c. Case-sensitive string comparison.</description>
+        <name>Code_Match_Check</name>
+        <label>Code Matches?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Increment_Failed_Attempts</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Match</defaultConnectorLabel>
+        <rules>
+            <name>Code_Matches</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >varContact.Verification_Code__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>OtpCode</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference
+        >varContact.Verification_Code__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Expiry_Check</targetReference>
+            </connector>
+            <label>Matches</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Gate 1 — Ensures a Contact record with the supplied email exists before any further verification checks.</description>
+        <name>Contact_Found_Check</name>
+        <label>Contact Found?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Contact_Not_Found_Error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Contact_Exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varContact.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Account_Locked_Check</targetReference>
+            </connector>
+            <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Gate 4 — Checks that the OTP has not passed its expiry timestamp. An expired code is rejected even if it matches, preventing replay of old codes.</description>
+        <name>Expiry_Check</name>
+        <label>Code Not Expired?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Code_Expired_Error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Expired</defaultConnectorLabel>
+        <rules>
+            <name>Not_Expired</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >varContact.Verification_Expiry__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDateTime</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Clear_OTP_On_Success</targetReference>
+            </connector>
+            <label>Valid</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Checks whether the incremented attempt count has reached the 3-attempt limit. If so, the account is locked; otherwise only the counter is updated.</description>
+        <name>Max_Attempts_Reached_Check</name>
+        <label>Max Attempts Reached?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Failed_Attempt</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Below Limit</defaultConnectorLabel>
+        <rules>
+            <name>Lock_Threshold_Reached</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varAttempts</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>3.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Lock_Account</targetReference>
+            </connector>
+            <label>At Or Above Limit</label>
+        </rules>
+    </decisions>
+    <description
+  >Verifies an OTP code entered by a customer against the value stored on their Contact record. Enforces expiry (10 minutes), attempt limits (3 max), and account locking. On success, clears the stored OTP so it cannot be replayed. Called by the Contact Verification Agent after the customer provides a code.</description>
+    <interviewLabel>Verify OTP {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Verify OTP</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description
+    >Retrieves the Contact record by email address. Fetches all fields required to perform the four verification checks: code match, expiry, lock status, and attempt count.</description>
+        <name>Get_Contact_By_Email</name>
+        <label>Get Contact By Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Contact_Found_Check</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Email</elementReference>
+            </value>
+        </filters>
+        <object>Contact</object>
+        <outputReference>varContact</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Verification_Code__c</queriedFields>
+        <queriedFields>Verification_Expiry__c</queriedFields>
+        <queriedFields>Verification_Attempts__c</queriedFields>
+        <queriedFields>Verification_Locked__c</queriedFields>
+    </recordLookups>
+    <recordUpdates>
+        <description
+    >Clears Verification_Code__c and Verification_Expiry__c and resets the attempt counter after a successful verification. Prevents the code from being reused in a replay attack.</description>
+        <name>Clear_OTP_On_Success</name>
+        <label>Clear OTP On Success</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Is_Valid_True</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varContact.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Verification_Attempts__c</field>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Verification_Code__c</field>
+            <value>
+                <stringValue />
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Verification_Expiry__c</field>
+            <value>
+                <elementReference>varNullDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description
+    >Sets Verification_Locked__c = true and writes the final attempt count when the 3-attempt threshold is reached. Subsequent calls to Verify_OTP will be blocked immediately at the Account_Locked_Check gate.</description>
+        <name>Lock_Account</name>
+        <label>Lock Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference
+      >Set_Account_Locked_After_Max_Error</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varContact.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Verification_Attempts__c</field>
+            <value>
+                <elementReference>varAttempts</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Verification_Locked__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description
+    >Increments Verification_Attempts__c on the Contact without locking, when the failure count is below the 3-attempt threshold.</description>
+        <name>Update_Failed_Attempt</name>
+        <label>Update Failed Attempt</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Wrong_Code_Error</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>varContact.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Verification_Attempts__c</field>
+            <value>
+                <elementReference>varAttempts</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Contact_By_Email</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description
+    >The customer&apos;s email address, used to look up the Contact record.</description>
+        <name>Email</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description
+    >Human-readable reason for failure. Relayed to the customer by the agent when IsValid is false. Empty on success.</description>
+        <name>FailureReason</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <stringValue />
+        </value>
+    </variables>
+    <variables>
+        <description
+    >True only when all checks pass: contact found, not locked, code matches, and code has not expired.</description>
+        <name>IsValid</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description
+    >The 6-digit code entered by the customer that will be checked against Verification_Code__c on the Contact.</description>
+        <name>OtpCode</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description
+    >Running attempt count. Initialised from Contact.Verification_Attempts__c then incremented by 1 before the update DML.</description>
+        <name>varAttempts</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <description
+    >Holds the Contact record retrieved by email. All verification fields are read from this variable.</description>
+        <name>varContact</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description
+    >Null DateTime variable used to clear Verification_Expiry__c on the Contact when the OTP is consumed on success.</description>
+        <name>varNullDateTime</name>
+        <dataType>DateTime</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

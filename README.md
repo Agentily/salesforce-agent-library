@@ -9,8 +9,9 @@ needs. Nothing in here is tied to a particular org or company.
 
 ## Agents
 
-| Agent | For | What it does |
-| ----- | --- | ------------ |
+| Agent                                            | For       | What it does                                                                                                                  |
+| ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [Verification_Agent](agents/Verification_Agent/) | Customers | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents. |
 
 Next: the [top 20 use cases](docs/USE-CASE-ROADMAP.md) we plan to add.
 

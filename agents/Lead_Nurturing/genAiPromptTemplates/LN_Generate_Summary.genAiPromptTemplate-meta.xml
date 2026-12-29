@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier
+  >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</activeVersionIdentifier>
+    <developerName>LN_Generate_Summary</developerName>
+    <masterLabel>LN Generate Summary</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content
+    >You are a sales assistant. Summarize the following recent interactions with a lead into a concise, factual paragraph (3-4 sentences) a rep can read at a glance. Do not invent details. Interactions:
+{!$Input:activities}</content>
+        <inputs>
+            <apiName>activities</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Activities</masterLabel>
+            <referenceName>Input:activities</referenceName>
+            <required>false</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <status>Published</status>
+        <versionIdentifier
+    >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

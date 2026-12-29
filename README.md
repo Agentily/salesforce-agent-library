@@ -20,6 +20,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [Opportunity_Strategy](agents/Opportunity_Strategy/)     | Sales          | Reviews a deal, compares it with similar wins, and suggests a plan and next steps.                                                         |
 | [Forecast_Review](agents/Forecast_Review/)               | Sales managers | Explains how the pipeline moved over a period and where the risk is. Read-only.                                                            |
 | [Customer_Renewal](agents/Customer_Renewal/)             | Account teams  | Finds contracts about to expire, checks account health, and creates a renewal opportunity once you confirm.                                |
+| [Executive_Briefing](agents/Executive_Briefing/)         | Executives     | Prepares a customer meeting brief from account, revenue and case data. Read-only.                                                          |
 
 Next: the [top 20 use cases](docs/USE-CASE-ROADMAP.md) we plan to add.
 

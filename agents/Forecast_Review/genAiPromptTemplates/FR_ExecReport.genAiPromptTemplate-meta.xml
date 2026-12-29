@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <developerName>FR_ExecReport</developerName>
+    <masterLabel>FR Exec Report</masterLabel>
+    <activeVersionIdentifier
+  >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</activeVersionIdentifier>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content
+    >You are preparing an executive forecast-change report for sales leadership. Using the pipeline snapshot, the period-over-period movement, and the rep-activity rollup below, write a crisp report with these sections: (1) Headline — how the forecast moved this period; (2) Drivers — the specific stage slips, pushed close dates, and new/won/lost deals behind the change; (3) At-Risk Deals — where the risk is concentrated, including low-activity deals; (4) Recommended Manager Actions — 3 to 5 concrete steps. Ground every statement in the data provided; do not invent numbers. Keep it under 250 words.
+
+Pipeline snapshot:
+{!$Input:snapshot}
+
+Period-over-period movement:
+{!$Input:deltas}
+
+Rep activity:
+{!$Input:activity}</content>
+        <inputs>
+            <apiName>snapshot</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Snapshot</masterLabel>
+            <referenceName>Input:snapshot</referenceName>
+            <required>false</required>
+        </inputs>
+        <inputs>
+            <apiName>deltas</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Deltas</masterLabel>
+            <referenceName>Input:deltas</referenceName>
+            <required>false</required>
+        </inputs>
+        <inputs>
+            <apiName>activity</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Activity</masterLabel>
+            <referenceName>Input:activity</referenceName>
+            <required>false</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <status>Published</status>
+        <versionIdentifier
+    >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

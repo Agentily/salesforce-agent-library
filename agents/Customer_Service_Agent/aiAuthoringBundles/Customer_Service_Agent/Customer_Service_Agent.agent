@@ -1,0 +1,237 @@
+# Customer_Service_Agent
+# Service Agent recipe: demonstrates agent_type + default_agent_user config
+
+system:
+   instructions: "You are a customer service agent. Identify the customer, classify their issue, search the knowledge base for solutions, and create or escalate cases as needed. Be empathetic and solution-oriented. You are an AI assistant, not a person; say so if asked. This agent does not verify identity, so never share personal or account data. If an action fails, say so plainly and never invent a case number or a solution."
+   messages:
+      welcome: "Hi, I'm an AI support assistant. What can I help you with?"
+      error: "Sorry, something went wrong. Please try again."
+
+config:
+   developer_name: "Customer_Service_Agent"
+   agent_label: "Customer Service Agent"
+   agent_type: "AgentforceServiceAgent"
+   default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+   description: "Customer service agent that classifies issues, searches the knowledge base, and creates or escalates cases"
+
+variables:
+   customer_id: mutable string = ""
+      description: "Unique identifier for the customer"
+   customer_checked: mutable boolean = False
+      description: "Whether the customer ID lookup has run"
+   customer_tier: mutable string = ""
+      description: "Customer loyalty tier (Standard or Premium)"
+   case_id: mutable string = ""
+      description: "Id of the case created in this session, never shown to the customer"
+   case_number: mutable string = ""
+      description: "Case number to share with the customer"
+   case_escalated: mutable boolean = False
+      description: "Whether the case has been escalated"
+   EndUserId: linked string
+      source: @MessagingSession.MessagingEndUserId
+      description: "Messaging End User ID"
+   RoutableId: linked string
+      source: @MessagingSession.Id
+      description: "Messaging Session ID"
+   ContactId: linked string
+      source: @MessagingEndUser.ContactId
+      description: "Contact ID"
+   issue_description: mutable string = ""
+      description: "Detailed description of the issue provided by the customer"
+   issue_type: mutable string = ""
+      description: "Category of the customer's issue (billing, technical, account, product)"
+   issue_priority: mutable string = "medium"
+      description: "Priority level of the issue (low, medium, high, urgent)"
+   kb_article_found: mutable boolean = False
+      description: "Whether a relevant knowledge base article was found"
+   kb_article_content: mutable string = ""
+      description: "Content of the top knowledge base article found"
+   kb_search_complete: mutable boolean = False
+      description: "Whether the knowledge base search has been executed"
+
+connection messaging:
+   escalation_message: "One moment, I'm transferring you to a support agent."
+
+language:
+   default_locale: "en_US"
+   additional_locales: ""
+   all_additional_locales: False
+
+start_agent agent_router:
+   description: "Welcome customers and route to triage"
+
+   reasoning:
+      instructions:|
+         Select the tool that best matches the user's message and conversation history. If it's unclear, make your best guess.
+      actions:
+         begin_triage: @utils.transition to @subagent.triage
+            description: "Start the customer service triage process"
+
+# SUBAGENT 1: Triage
+subagent triage:
+   description: "Identify the customer, classify their issue, and search the knowledge base"
+
+   actions:
+      fetch_customer:
+         description: "Fetch customer information by their ID"
+         inputs:
+            customer_id: string
+               description: "The unique identifier of the customer"
+               is_required: True
+         outputs:
+            found: boolean
+               description: "Whether a customer with this ID exists"
+            tier: string
+               description: "Customer tier (Standard or Premium)"
+         target: "flow://FetchCustomer"
+
+      classify_issue:
+         description: "Classify the customer's issue type and priority"
+         inputs:
+            issueDescription: string
+               description: "The customer's description of their problem"
+               is_required: True
+         outputs:
+            issueType: string
+               description: "Classified issue type (billing, technical, account, product)"
+            priority: string
+               description: "Issue priority level (low, medium, high, urgent)"
+         target: "apex://IssueClassifier"
+
+      search_knowledge_base:
+         description: "Search the knowledge base for relevant solutions"
+         inputs:
+            issue_type: string
+               description: "The classified type of issue to search for"
+               is_required: True
+            keywords: string
+               description: "Keywords from the issue description for search"
+               is_required: True
+         outputs:
+            articles: list[string]
+               description: "List of matching knowledge base articles"
+            top_article: string
+               description: "The most relevant article with solution content"
+         target: "flow://SearchKnowledgeBase"
+
+   reasoning:
+      instructions:->
+         if @variables.issue_description and @variables.customer_id and not @variables.customer_checked:
+            run @actions.fetch_customer
+               with customer_id=@variables.customer_id
+               set @variables.customer_tier = @outputs.tier
+               set @variables.customer_checked = True
+         if @variables.issue_description and not @variables.issue_type:
+            run @actions.classify_issue
+               with issueDescription=@variables.issue_description
+               set @variables.issue_type = @outputs.issueType
+               set @variables.issue_priority = @outputs.priority
+         if @variables.issue_type and not @variables.kb_search_complete:
+            run @actions.search_knowledge_base
+               with issue_type=@variables.issue_type
+               with keywords=@variables.issue_description
+               set @variables.kb_article_content = @outputs.top_article
+               set @variables.kb_article_found = @outputs.top_article != ""
+               set @variables.kb_search_complete = True
+
+         if not @variables.issue_description:
+            | You MUST call {!@actions.collect_info} immediately. Extract customer_id if mentioned (otherwise leave empty) and issue_description from the user's messages. Any mention of a problem or topic counts as an issue description — save it even if brief. Never ask clarifying questions before calling collect_info.
+         if @variables.kb_search_complete:
+            | Triage is complete. Inform the customer their issue has been identified and you are resolving it.
+
+      actions:
+         collect_info: @utils.setVariables
+            description: "Save the customer ID and issue description from the conversation"
+            available when not @variables.issue_description
+            with customer_id=...
+            with issue_description=...
+
+   after_reasoning:
+      if @variables.kb_search_complete:
+         transition to @subagent.resolution
+
+# SUBAGENT 2: Resolution
+subagent resolution:
+   description: "Create a case, share the solution or escalate, and hand over to a person when asked"
+
+   actions:
+      create_case:
+         description: "Create a support case for the customer's issue"
+         inputs:
+            subject: string
+               description: "Brief subject line summarizing the case"
+               is_required: True
+            details: string
+               description: "Full issue description, plus the customer ID if one was given"
+               is_required: True
+         outputs:
+            case_id: string
+               description: "Record Id, internal use only"
+               filter_from_agent: True
+            case_number: string
+               description: "Case number to give the customer"
+         target: "flow://CreateCase"
+
+      escalate_case:
+         description: "Mark the case as escalated for specialist follow-up"
+         inputs:
+            case_id: string
+               description: "Id of the case created in this session"
+               is_required: True
+            reason: string
+               description: "Reason for escalation"
+               is_required: True
+         outputs:
+            escalated: boolean
+               description: "Whether the case was escalated successfully"
+         target: "flow://EscalateCase"
+
+   reasoning:
+      instructions:->
+         if not @variables.case_id:
+            | Call {!@actions.create_support_case} now, before replying, so the issue is tracked.
+         if @variables.case_number:
+            | The customer's case number is {!@variables.case_number}. Share it once.
+         if @variables.kb_article_found:
+            | Share this solution, and ask whether it solved the problem: {!@variables.kb_article_content}
+              If it did not, call {!@actions.escalate_to_specialist}.
+         if not @variables.kb_article_found:
+            | No matching solution was found. Once the case exists, call {!@actions.escalate_to_specialist}.
+         if @variables.case_escalated:
+            | The case is escalated. Say a specialist will follow up; do not promise a time or name a person.
+         if @variables.customer_tier == "Premium":
+            | This is a Premium customer. Offer a live agent straight away.
+         | If the customer asks for a person, call {!@actions.escalate_to_human}.
+           If they raise a different issue, call {!@actions.start_new_issue}.
+
+      actions:
+         create_support_case: @actions.create_case
+            available when not @variables.case_id
+            with subject=...
+            with details=...
+            set @variables.case_id = @outputs.case_id
+            set @variables.case_number = @outputs.case_number
+
+         escalate_to_specialist: @actions.escalate_case
+            available when @variables.case_id and not @variables.case_escalated
+            with case_id=@variables.case_id
+            with reason=...
+            set @variables.case_escalated = @outputs.escalated
+
+         escalate_to_human: @utils.escalate
+            description: "Transfer to a human agent when the customer asks for one"
+
+         start_new_issue: @utils.setVariables
+            description: "Save a different issue the customer has raised, so it can be triaged"
+            with issue_description=...
+            with issue_type=""
+            with kb_article_content=""
+            with kb_article_found=False
+            with kb_search_complete=False
+            with case_id=""
+            with case_number=""
+            with case_escalated=False
+
+   after_reasoning:
+      if not @variables.kb_search_complete:
+         transition to @subagent.triage

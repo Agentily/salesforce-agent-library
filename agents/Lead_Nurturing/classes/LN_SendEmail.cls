@@ -90,6 +90,8 @@ public with sharing class LN_SendEmail {
         res.errorMessage = 'This lead has opted out of email. Nothing was sent.';
       } else if (String.isBlank(ld.Email)) {
         res.errorMessage = 'This lead has no email address.';
+      } else if (hasPlaceholder(r.subject) || hasPlaceholder(r.body)) {
+        res.errorMessage = 'Nothing was sent. Replace the text in square brackets first, for example [Your name].';
       } else {
         Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
         mail.setTargetObjectId(ld.Id);
@@ -119,5 +121,13 @@ public with sharing class LN_SendEmail {
       }
     }
     return out;
+  }
+
+  /** Draft placeholders such as [Your name] must never reach a customer. */
+  private static Boolean hasPlaceholder(String text) {
+    return text != null &&
+      Pattern.compile('(?i)\\[[^\\]]*\\bname\\b[^\\]]*\\]')
+        .matcher(text)
+        .find();
   }
 }

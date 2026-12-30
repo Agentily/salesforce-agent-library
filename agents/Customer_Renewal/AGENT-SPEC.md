@@ -39,7 +39,9 @@ Pipeline: `find_expiring_contracts` → `assess_health` (+ `review_support_histo
 ## Variables
 
 - `account_id` (mutable string = "") — target Account; echoed/captured by health check.
-- `contract_id` (mutable string = "") — the expiring Contract in focus.
+- `days_ahead` (mutable string = "90") — how far ahead to look for contracts.
+- `contracts_summary` (mutable string = "") — from `RN_ExpiringContracts`.
+- `confirm_step` (mutable string = "") — locks saving until the user confirms.
 - `health_summary` (mutable string = "") — from `RN_HealthScore`.
 - `support_summary` (mutable string = "") — from `RN_SupportHistory`.
 
@@ -71,14 +73,15 @@ Pipeline: `find_expiring_contracts` → `assess_health` (+ `review_support_histo
 
 ## Gating Logic
 
-- Email / success-plan / renewal-opp steps expect `health_summary` populated;
-  the subagent runs `assess_health` first if empty.
-- `create_renewal_opp` (the only write) requires explicit user confirmation.
+- The email and success plan fetch account health and support history themselves,
+  so each step works on its own.
+- `create_renewal_opp` (the only write) stays locked until the user confirms
+  (see [Design patterns](../../docs/DESIGN-PATTERNS.md)).
 
 ## Architecture Pattern
 
 Hub-and-spoke → 3 read subagents + 1 write subagent + 2 prompt subagents + 2
-guardrails; shared state feeds the prompts.
+guardrails.
 
 ## Agent Configuration
 

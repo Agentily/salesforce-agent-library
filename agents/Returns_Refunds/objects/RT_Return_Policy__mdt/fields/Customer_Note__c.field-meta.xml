@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Note__c</fullName>
+    <label>Customer Note</label>
+    <description
+  >Extra policy text the agent may read to customers. Do not put internal notes here.</description>
+    <inlineHelpText
+  >Extra policy text the agent may read to customers. Do not put internal notes here.</inlineHelpText>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <type>LongTextArea</type><length>2000</length><visibleLines>5</visibleLines>
+</CustomField>

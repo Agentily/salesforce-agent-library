@@ -12,6 +12,20 @@ config:
     description: "Internal account-executive assistant that analyzes an open Opportunity, finds comparable won deals, builds a win strategy, recommends next steps, drafts follow-ups, and generates an executive summary."
 
 variables:
+    confirm_step: mutable string = ""
+        description: "Which save or send step is waiting for the user to confirm."
+        visibility: "Internal"
+    followup_email: mutable string = ""
+        description: "Generated follow-up email draft."
+        visibility: "Internal"
+    exec_summary_text: mutable string = ""
+        description: "Generated executive summary."
+        visibility: "Internal"
+    record_found: mutable boolean = False
+        description: "True once the chosen record has been fetched."
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
     opportunity_id: mutable string = ""
         description: "The target Opportunity Id. Required before any strategic step; echoed back and captured by read_opp_context."
     opp_context: mutable string = ""
@@ -30,9 +44,17 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the AE and route to the appropriate opportunity-strategy subagent based on the request."
 
+    before_reasoning:
+        # A confirmation is pending: go straight back to the subagent that asked.
+        if @variables.confirm_step == "recommend_actions":
+            transition to @subagent.recommend_actions
+        # The user moved on instead of confirming: drop the pending confirmation.
+        if @variables.confirm_step == "changed":
+            set @variables.confirm_step = ""
     reasoning:
         instructions: ->
             | You help account executives win a specific open Opportunity. Route the user's request to the best subagent based on intent and conversation history.
+              Hand every request to a subagent straight away. Never propose a change or ask the user to confirm one yourself; the subagent does that.
               Route to:
                 - Analyze the opportunity and its recent activity
                 - Find comparable won deals
@@ -63,14 +85,47 @@ subagent analyze_opportunity:
 
     reasoning:
         instructions: ->
-            | If the Opportunity Id is not known, ask the user to supply it before proceeding.
-              Fetch the deal context with read_opp_context, then give the AE a clear summary of the opportunity and its recent activity, and offer the next steps (similar deals, win strategy).
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "" and @variables.opp_context == "":
+                run @actions.read_opp_context
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.opp_context = @outputs.context
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.opportunity_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this opportunity:
+                  {!@variables.opp_context}
+                  Summarize the deal and its recent activity, then offer similar won deals or a win strategy. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for opportunity {!@variables.opportunity_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_opportunity} with it before replying.
         actions:
-            tool_read_opp_context: @actions.read_opp_context
-                with opportunityId=...
-                set @variables.opportunity_id = @outputs.opportunityId
-                set @variables.opp_context = @outputs.context
-
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                with opportunity_id=...
+                with record_found=False
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.opportunity_id = ""
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
     actions:
         read_opp_context:
             description: "Read the Opportunity plus its related activities and return a compact deal context."
@@ -89,12 +144,47 @@ subagent find_similar_won_deals:
 
     reasoning:
         instructions: ->
-            | Find comparable won deals for the target opportunity, then summarize what they have in common and what moved them to Closed Won. If the Opportunity Id is unknown, ask the user for it first.
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "" and @variables.similar_deals == "":
+                run @actions.find_similar_deals
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.similar_deals = @outputs.similarDealsSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.opportunity_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this opportunity:
+                  {!@variables.similar_deals}
+                  List the comparable won deals and what they have in common. Do not claim why they were won; the data does not say. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for opportunity {!@variables.opportunity_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_opportunity} with it before replying.
         actions:
-            tool_find_similar_deals: @actions.find_similar_deals
-                with opportunityId=...
-                set @variables.similar_deals = @outputs.similarDealsSummary
-
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                with opportunity_id=...
+                with record_found=False
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.opportunity_id = ""
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
     actions:
         find_similar_deals:
             description: "Find ClosedWon opportunities with a similar profile (amount band, industry, product)."
@@ -113,21 +203,61 @@ subagent identify_gaps:
 
     reasoning:
         instructions: ->
-            | Build a win strategy. Ask for the opportunity only if it is unknown. Fetch any missing deal context and comparable won deals yourself, and fetch both again if the user switches opportunity. Then present the strategy, key risks, stakeholder gaps and recommended next actions.
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "" and @variables.opp_context == "":
+                run @actions.read_opp_context
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.opp_context = @outputs.context
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.opportunity_id != "" and @variables.similar_deals == "" and @variables.record_found == True:
+                run @actions.find_similar_deals
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.similar_deals = @outputs.similarDealsSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.opp_context != "" and @variables.win_strategy == "" and @variables.record_found == True:
+                run @actions.build_win_strategy
+                    with "Input:oppContext"=@variables.opp_context
+                    with "Input:similarDeals"=@variables.similar_deals
+                    set @variables.win_strategy = @outputs.promptResponse
+            if @variables.opportunity_id != "" and @variables.win_strategy != "" and @variables.record_found == True:
+                | Present this win strategy and offer to refine it. If the user asked to change an earlier version, revise that version from the conversation instead. Do not add facts:
+                  {!@variables.win_strategy}
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.win_strategy == "" and @variables.record_found == True:
+                | The win strategy could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.opp_context}
+                  {!@variables.similar_deals}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for opportunity {!@variables.opportunity_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_opportunity} with it before replying.
         actions:
-            tool_read_opp_context: @actions.read_opp_context
-                with opportunityId=...
-                set @variables.opportunity_id = @outputs.opportunityId
-                set @variables.opp_context = @outputs.context
-            tool_find_similar_deals: @actions.find_similar_deals
-                with opportunityId=...
-                set @variables.similar_deals = @outputs.similarDealsSummary
-            tool_build_win_strategy: @actions.build_win_strategy
-                available when @variables.opp_context != ""
-                with "Input:oppContext"=@variables.opp_context
-                with "Input:similarDeals"=@variables.similar_deals
-                set @variables.win_strategy = @outputs.promptResponse
-
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                with opportunity_id=...
+                with record_found=False
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.opportunity_id = ""
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
     actions:
         read_opp_context:
             description: "Read the Opportunity plus its related activities and return a compact deal context."
@@ -164,12 +294,84 @@ subagent recommend_actions:
 
     reasoning:
         instructions: ->
-            | Present the recommended next actions from the win strategy. Only after the user confirms should you create one follow-up Task listing the steps with create_next_steps, passing the confirmed actions as newline-separated next steps. If no win strategy exists yet, offer to build one first.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "":
+                | Take the next steps from the win strategy given earlier in this conversation, or from what the user dictates. If there are neither, offer to build a win strategy first.
+                  List the steps to save and ask the user to confirm. Once they have confirmed those steps, call {!@actions.tool_create_next_steps} with the steps separated by new lines. It creates one task.
+                  Say the task was created only if isSuccess is true; otherwise give the errorMessage.
+            if @variables.confirm_step == "recommend_actions":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Call {!@actions.tool_create_next_steps}.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "recommend_actions" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "recommend_actions"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "recommend_actions"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "recommend_actions"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "recommend_actions"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "recommend_actions"
+                with confirm_step="changed"
+                with opportunity_id=""
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "recommend_actions"
+                with opportunity_id=...
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+                with confirm_step=""
             tool_create_next_steps: @actions.create_next_steps
-                with opportunityId=...
+                available when @variables.opportunity_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with opportunityId=@variables.opportunity_id
                 with nextSteps=...
-
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "recommend_actions":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.opportunity_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "recommend_actions"
     actions:
         create_next_steps:
             description: "Create one follow-up Task on the Opportunity listing the recommended next steps. Only call after the user confirms."
@@ -188,17 +390,55 @@ subagent draft_followup:
 
     reasoning:
         instructions: ->
-            | Draft a concise, professional follow-up email grounded in the deal context, plus the win strategy if one exists. Fetch the deal context first if it is missing or belongs to a different opportunity. Present the result and offer to refine it.
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "" and @variables.opp_context == "":
+                run @actions.read_opp_context
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.opp_context = @outputs.context
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.opp_context != "" and @variables.followup_email == "" and @variables.record_found == True:
+                run @actions.draft_followup_email
+                    with "Input:oppContext"=@variables.opp_context
+                    with "Input:winStrategy"=@variables.win_strategy
+                    set @variables.followup_email = @outputs.promptResponse
+            if @variables.opportunity_id != "" and @variables.followup_email != "" and @variables.record_found == True:
+                | Present this follow-up email and offer to refine it. If the user asked to change an earlier version, revise that version from the conversation instead. Do not add facts:
+                  {!@variables.followup_email}
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.followup_email == "" and @variables.record_found == True:
+                | The follow-up email could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.opp_context}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for opportunity {!@variables.opportunity_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_opportunity} with it before replying.
         actions:
-            tool_read_opp_context: @actions.read_opp_context
-                with opportunityId=...
-                set @variables.opportunity_id = @outputs.opportunityId
-                set @variables.opp_context = @outputs.context
-            tool_draft_followup_email: @actions.draft_followup_email
-                available when @variables.opp_context != ""
-                with "Input:oppContext"=@variables.opp_context
-                with "Input:winStrategy"=@variables.win_strategy
-
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                with opportunity_id=...
+                with record_found=False
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.opportunity_id = ""
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
     actions:
         read_opp_context:
             description: "Read the Opportunity plus its related activities and return a compact deal context."
@@ -225,17 +465,55 @@ subagent exec_summary:
 
     reasoning:
         instructions: ->
-            | Generate an executive-ready summary grounded in the deal context, plus the win strategy if one exists. Fetch the deal context first if it is missing or belongs to a different opportunity. Present the result and offer to refine it.
+            if @variables.opportunity_id == "":
+                | You have no opportunity data yet, not even for an opportunity discussed earlier.
+                  Call {!@actions.set_opportunity} now, before replying, with the opportunity Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no opportunity Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.opportunity_id != "" and @variables.opp_context == "":
+                run @actions.read_opp_context
+                    with opportunityId=@variables.opportunity_id
+                    set @variables.opp_context = @outputs.context
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.opp_context != "" and @variables.exec_summary_text == "" and @variables.record_found == True:
+                run @actions.generate_exec_summary
+                    with "Input:oppContext"=@variables.opp_context
+                    with "Input:winStrategy"=@variables.win_strategy
+                    set @variables.exec_summary_text = @outputs.promptResponse
+            if @variables.opportunity_id != "" and @variables.exec_summary_text != "" and @variables.record_found == True:
+                | Present this executive summary and offer to refine it. If the user asked to change an earlier version, revise that version from the conversation instead. Do not add facts:
+                  {!@variables.exec_summary_text}
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.exec_summary_text == "" and @variables.record_found == True:
+                | The executive summary could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.opp_context}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for opportunity {!@variables.opportunity_id}. If the user means a different one, call {!@actions.set_opportunity} with that Id before replying.
+            if @variables.opportunity_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for opportunity {!@variables.opportunity_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_opportunity} with it before replying.
         actions:
-            tool_read_opp_context: @actions.read_opp_context
-                with opportunityId=...
-                set @variables.opportunity_id = @outputs.opportunityId
-                set @variables.opp_context = @outputs.context
-            tool_generate_exec_summary: @actions.generate_exec_summary
-                available when @variables.opp_context != ""
-                with "Input:oppContext"=@variables.opp_context
-                with "Input:winStrategy"=@variables.win_strategy
-
+            set_opportunity: @utils.setVariables
+                description: "Choose the opportunity to work on and fetch its current data. Needed again for each new request."
+                with opportunity_id=...
+                with record_found=False
+                with opp_context=""
+                with similar_deals=""
+                with win_strategy=""
+                with followup_email=""
+                with exec_summary_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.opportunity_id = ""
+        set @variables.opp_context = ""
+        set @variables.similar_deals = ""
+        set @variables.win_strategy = ""
+        set @variables.followup_email = ""
+        set @variables.exec_summary_text = ""
     actions:
         read_opp_context:
             description: "Read the Opportunity plus its related activities and return a compact deal context."

@@ -20,15 +20,25 @@ private class LN_LeadActionsTest {
   private static User agentUser() {
     User me = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
     System.runAs(me) {
-      insert new PermissionSetAssignment(
-        AssigneeId = me.Id,
-        PermissionSetId = [
-          SELECT Id
-          FROM PermissionSet
-          WHERE Name = 'LN_Lead_Nurturing_Access'
-        ]
-        .Id
-      );
+      Id permSetId = [
+        SELECT Id
+        FROM PermissionSet
+        WHERE Name = 'LN_Lead_Nurturing_Access'
+      ]
+      .Id;
+      // The user may already have it, for example after following the README.
+      if (
+        [
+          SELECT COUNT()
+          FROM PermissionSetAssignment
+          WHERE AssigneeId = :me.Id AND PermissionSetId = :permSetId
+        ] == 0
+      ) {
+        insert new PermissionSetAssignment(
+          AssigneeId = me.Id,
+          PermissionSetId = permSetId
+        );
+      }
     }
     return me;
   }
@@ -83,6 +93,42 @@ private class LN_LeadActionsTest {
       );
       Assert.areEqual(10, getLead('Active').LN_Nurture_Score__c);
     }
+  }
+
+  /** A user who skipped the permission set gets a reason, not a crash. */
+  @isTest
+  static void scoreChangeWithoutAccessIsReported() {
+    Id leadId = getLead('Active').Id;
+    Profile p = [
+      SELECT Id
+      FROM Profile
+      WHERE Name IN ('Chatter Free User', 'Standard User')
+      ORDER BY Name
+      LIMIT 1
+    ];
+    String unique = 'ln' + Datetime.now().getTime() + '@example.com';
+    User noAccess = new User(
+      ProfileId = p.Id,
+      LastName = 'NoAccess',
+      Alias = 'lnnoacc',
+      Email = unique,
+      Username = unique,
+      TimeZoneSidKey = 'GMT',
+      LocaleSidKey = 'en_US',
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US'
+    );
+    System.runAs(noAccess) {
+      LN_RecalcScore.Request sc = new LN_RecalcScore.Request();
+      sc.leadId = leadId;
+      sc.scoreDelta = '5';
+      LN_RecalcScore.Result res = LN_RecalcScore.execute(
+        new List<LN_RecalcScore.Request>{ sc }
+      )[0];
+      Assert.isFalse(res.isSuccess);
+      Assert.isTrue(res.errorMessage.contains('Nurture Score'));
+    }
+    Assert.isNull(getLead('Active').LN_Nurture_Score__c);
   }
 
   @isTest
@@ -229,5 +275,35 @@ private class LN_LeadActionsTest {
       Assert.isTrue(res[0].errorMessage.contains('not found'));
       Assert.isTrue(res[1].errorMessage.contains('no email address'));
     }
+  }
+
+  @isTest
+  static void unfilledPlaceholderIsNeverSent() {
+    System.runAs(agentUser()) {
+      LN_SendEmail.Request draft = new LN_SendEmail.Request();
+      draft.leadId = getLead('Active').Id;
+      draft.subject = 'Hello';
+      draft.body = 'Thank you.\n\n[Your name]';
+      LN_SendEmail.Result res = LN_SendEmail.execute(
+        new List<LN_SendEmail.Request>{ draft }
+      )[0];
+      Assert.isFalse(res.isSuccess);
+      Assert.isTrue(res.errorMessage.contains('square brackets'));
+      Assert.areEqual(0, Limits.getEmailInvocations());
+    }
+  }
+
+  @isTest
+  static void missingLeadHasNoActivitySummary() {
+    Lead ld = new Lead(LastName = 'Deleted', Company = 'Example');
+    insert ld;
+    delete ld;
+    LN_FetchActivities.Request f = new LN_FetchActivities.Request();
+    f.leadId = ld.Id;
+    LN_FetchActivities.Result res = LN_FetchActivities.execute(
+      new List<LN_FetchActivities.Request>{ f }
+    )[0];
+    Assert.isFalse(res.isSuccess);
+    Assert.isTrue(res.errorMessage.contains('Lead not found'));
   }
 }

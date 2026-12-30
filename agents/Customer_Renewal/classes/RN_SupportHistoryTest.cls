@@ -71,4 +71,18 @@ private class RN_SupportHistoryTest {
       'Empty-account message expected'
     );
   }
+
+  @isTest
+  static void missingAccountIsReported() {
+    Account acct = new Account(Name = 'Deleted Acct');
+    insert acct;
+    delete acct;
+    RN_SupportHistory.Request req = new RN_SupportHistory.Request();
+    req.accountId = acct.Id;
+    RN_SupportHistory.Result res = RN_SupportHistory.execute(
+      new List<RN_SupportHistory.Request>{ req }
+    )[0];
+    System.assertEquals(false, res.isSuccess);
+    System.assert(res.errorMessage.contains('Account not found'));
+  }
 }

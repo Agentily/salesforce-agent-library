@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Item_Name_Contains__c</fullName>
+    <description
+  >Optional. Limits the offer to items with this text in their name. Blank means every item.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText
+  >Optional. Limits the offer to items with this text in their name. Blank means every item.</inlineHelpText>
+    <label>Item Name Contains</label>
+    <length>120</length><required>false</required><type>Text</type><unique
+  >false</unique>
+</CustomField>

@@ -28,6 +28,8 @@ process every contribution must follow.
 ```text
 agents/<Agent_API_Name>/
 ├── README.md                          REQUIRED — use the template below
+├── TEST-SCRIPT.md                     Expected — conversations to try, with expected results
+├── AGENT-SPEC.md                      Recommended — design, actions and safety rules
 ├── aiAuthoringBundles/                REQUIRED — Agent Script source of truth
 │   └── <Agent_API_Name>/
 │       ├── <Agent_API_Name>.agent
@@ -42,6 +44,10 @@ agents/<Agent_API_Name>/
 Only include the type folders your agent actually needs, but everything the
 agent references **must** resolve from inside the folder or be declared as an
 external dependency.
+
+Before you write the Agent Script, read
+[Design patterns](docs/DESIGN-PATTERNS.md). It covers verifying customers,
+confirming before saving, and reporting only what an action returned.
 
 ### Naming Conventions
 

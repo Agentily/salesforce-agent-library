@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >BL_Invoice__c</fullName><description
+  >The invoice this billing dispute is about. Set by the Billing_Help agent.</description><label
+  >Disputed Invoice</label><deleteConstraint
+  >SetNull</deleteConstraint><referenceTo
+  >BL_Invoice__c</referenceTo><relationshipLabel
+  >Billing Disputes</relationshipLabel><relationshipName
+  >BL_Disputes</relationshipName><required>false</required><type
+  >Lookup</type></CustomField>

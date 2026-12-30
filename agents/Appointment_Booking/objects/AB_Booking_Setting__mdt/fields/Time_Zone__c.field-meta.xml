@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Time_Zone__c</fullName>
+    <description
+  >Time zone of the working hours, for example America/New_York. Blank uses the time zone of the calendar owner.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Time Zone</label>
+    <length>40</length>
+    <type>Text</type>
+</CustomField>

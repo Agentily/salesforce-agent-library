@@ -5,15 +5,15 @@
 A reusable, self-contained FAQ agent that answers common customer questions
 using pure LLM reasoning and hands off gracefully to a human agent when the
 user asks to escalate. It uses a hub-and-spoke pattern — a router subagent
-directs questions to an FAQ handler, with dedicated farewell and escalation
+directs questions to an FAQ handler, with a dedicated escalation
 subagents — and needs **no external Flows, Apex, or custom fields**, so it
 deploys as-is and is a clean starting point for any knowledge/Q&A agent.
 
 ## Components
 
-| Folder                                    | Component(s)                                                           | Purpose                                                                                                                      |
-| ----------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `aiAuthoringBundles/FAQ_Escalation_Agent` | Agent Script source (`FAQ_Escalation_Agent.agent`) + `bundle-meta.xml` | Agent definition and source of truth. Four subagents: `agent_router` (entry point), `faq_handler`, `farewell`, `escalation`. |
+| Folder                                    | Component(s)                                                           | Purpose                                                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `aiAuthoringBundles/FAQ_Escalation_Agent` | Agent Script source (`FAQ_Escalation_Agent.agent`) + `bundle-meta.xml` | Agent definition and source of truth. A router (`agent_router`) and two subagents: `faq_handler` and `escalation`. |
 
 The agent uses only built-in utilities (`@utils.transition`, `@utils.escalate`)
 and the three standard linked Messaging variables (`EndUserId`, `RoutableId`,
@@ -76,7 +76,7 @@ No test spec ships yet. To verify manually after publish:
    suggestion to contact support.
 4. Say "I want to talk to a human" → expect a graceful hand-off via the
    `escalation` subagent (`@utils.escalate`).
-5. Say goodbye → expect the `farewell` subagent to close politely.
+5. Say goodbye → expect a polite close.
 
 A structured `AiEvaluationDefinition` test suite is a welcome contribution.
 

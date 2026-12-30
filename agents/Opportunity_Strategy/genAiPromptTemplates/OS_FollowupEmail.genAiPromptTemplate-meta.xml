@@ -7,7 +7,7 @@
     <overridable>false</overridable>
     <templateVersions>
         <content
-    >You are a sales assistant. Draft a concise, professional follow-up email to the customer that advances this opportunity. Use the deal context and win strategy below. Keep it under 180 words, specific and warm, with a clear call to action and a friendly sign-off. Do not invent facts not present in the context.
+    >You are a sales assistant. Draft a concise, professional follow-up email to the customer that advances this opportunity. Use the deal context and win strategy below. Keep it under 180 words, specific and warm, with a clear call to action and a friendly sign-off. Do not invent facts not present in the context. Use only the facts provided: do not claim work, results, plans or progress that are not listed. Address it to [Recipient name] and sign it [Your name], written exactly like that.
 
 Deal context:
 {!$Input:oppContext}
@@ -29,6 +29,7 @@ Win strategy:
             <required>false</required>
         </inputs>
         <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT41</primaryModel>
         <status>Published</status>
         <versionIdentifier
     >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>

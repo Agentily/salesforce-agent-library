@@ -33,6 +33,13 @@ public with sharing class LN_FetchActivities {
     List<Result> out = new List<Result>();
     for (Request r : requests) {
       Result res = new Result();
+      if ([SELECT COUNT() FROM Lead WHERE Id = :r.leadId WITH USER_MODE] == 0) {
+        res.isSuccess = false;
+        res.activities = '';
+        res.errorMessage = 'Lead not found: ' + r.leadId;
+        out.add(res);
+        continue;
+      }
       List<Task> ts = [
         SELECT Subject, Description, ActivityDate, Status
         FROM Task

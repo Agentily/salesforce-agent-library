@@ -1,6 +1,15 @@
-# Use-case roadmap: the next 20 agents
+# Use-case roadmap: 20 agents
 
-None of these are in the library yet. Ranked in December 2026.
+Ranked in December 2026. Eight of the 20 are now in the library:
+
+- 1: [Case_Triage](../agents/Case_Triage/)
+- 2: [Service_Rep_Assistant](../agents/Service_Rep_Assistant/)
+- 3: [Admin_Assistant](../agents/Admin_Assistant/)
+- 4: [Returns_Refunds](../agents/Returns_Refunds/)
+- 5: [Billing_Help](../agents/Billing_Help/)
+- 7: [HR_Policy_Leave](../agents/HR_Policy_Leave/)
+- 10: [Appointment_Booking](../agents/Appointment_Booking/)
+- 15: [Cancellation_Retention](../agents/Cancellation_Retention/)
 
 ## How they are ranked
 
@@ -62,14 +71,14 @@ Ties are listed in the order we would build them.
 
 ## Build order
 
-1. **First four: 1, 2, 3 and 7.** They need only standard objects or a document
+1. **First four: 1, 2, 3 and 7 (built).** They need only standard objects or a document
    library, so anyone can try them in a free org.
-2. **Then the customer self-service set: 4, 5, 10 and 15.** They can reuse the
+2. **Customer self-service set: 4, 5, 10 and 15 (built).** They reuse the
    verification gate from `Verification_Agent`.
-3. **Then 6, 8, 9 and 11**, followed by the rest as demand shows.
+3. **Next: 6, 8, 9 and 11**, followed by the rest as demand shows.
 
 **Order Management** and **Quote Builder** were already planned, so they are not
-in the table. They could go alongside the first group.
+in the table. They could go alongside the next group.
 
 ## Rules for every new agent
 

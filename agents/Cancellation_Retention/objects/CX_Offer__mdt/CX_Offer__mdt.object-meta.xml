@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Offers that the Cancellation &amp; Retention agent may show to a customer who wants to cancel. Only active offers with completed text are used.</description>
+    <label>Retention Offer</label>
+    <pluralLabel>Retention Offers</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

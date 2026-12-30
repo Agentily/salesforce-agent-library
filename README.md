@@ -9,30 +9,50 @@ needs. Nothing in here is tied to a particular org or company.
 
 ## Agents
 
-| Agent                                                    | For            | What it does                                                                                                                               |
-| -------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [Verification_Agent](agents/Verification_Agent/)         | Customers      | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents.              |
-| [Case_Resolution_Agent](agents/Case_Resolution_Agent/)   | Customers      | Verifies the customer by email code, shows the status of their own cases, and hands over to a person when needed.                          |
-| [Customer_Service_Agent](agents/Customer_Service_Agent/) | Customers      | Classifies an issue, suggests an article, then creates or escalates a case. Article search returns sample data until you connect your own. |
-| [FAQ_Escalation_Agent](agents/FAQ_Escalation_Agent/)     | Customers      | Answers only from the approved answers you fill in, and hands over to a person when it has none.                                           |
-| [Local_Info_Agent](agents/Local_Info_Agent/)             | Customers      | Gives weather and opening hours for a fictional resort. Uses sample data; shows Apex and Flow actions together.                            |
-| [Lead_Nurturing](agents/Lead_Nurturing/)                 | Sales          | Qualifies leads, books meetings, drafts and sends approved follow-ups, and updates status and score.                                       |
-| [Opportunity_Strategy](agents/Opportunity_Strategy/)     | Sales          | Reviews a deal, compares it with similar wins, and suggests a plan and next steps.                                                         |
-| [Forecast_Review](agents/Forecast_Review/)               | Sales managers | Explains how the pipeline moved over a period and where the risk is. Read-only.                                                            |
-| [Customer_Renewal](agents/Customer_Renewal/)             | Account teams  | Finds contracts about to expire, checks account health, and creates a renewal opportunity once you confirm.                                |
-| [Executive_Briefing](agents/Executive_Briefing/)         | Executives     | Prepares a customer meeting brief from account, revenue and case data. Read-only.                                                          |
-| [Data_Quality](agents/Data_Quality/)                     | Admins         | Finds duplicates and missing fields, and fixes one field at a time once you confirm.                                                       |
+| Agent                                                    | For            | What it does                                                                                                                                                                     |
+| -------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Verification_Agent](agents/Verification_Agent/)         | Customers      | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents.                                                    |
+| [Case_Resolution_Agent](agents/Case_Resolution_Agent/)   | Customers      | Verifies the customer by email code, shows the status of their own cases, and hands over to a person when needed.                                                                |
+| [Customer_Service_Agent](agents/Customer_Service_Agent/) | Customers      | Classifies an issue, suggests an article, then creates or escalates a case. Article search returns sample data until you connect your own.                                       |
+| [Returns_Refunds](agents/Returns_Refunds/)               | Customers      | Verifies the customer by email code, checks whether a product can be returned, opens a return request once they confirm, and shows its status. A person decides on every refund. |
+| [Billing_Help](agents/Billing_Help/)                     | Customers      | Verifies the customer by email code, explains their own charges and balance, and opens a billing dispute once they confirm. Never takes payments or promises credits.            |
+| [Appointment_Booking](agents/Appointment_Booking/)       | Customers      | Verifies the customer by email code, then books, moves and cancels their own appointments on one calendar once they confirm.                                                     |
+| [Cancellation_Retention](agents/Cancellation_Retention/) | Customers      | Verifies the customer by email code, asks why they are leaving, may show one offer you approved, and logs their choice once they confirm.                                        |
+| [FAQ_Escalation_Agent](agents/FAQ_Escalation_Agent/)     | Customers      | Answers only from the approved answers you fill in, and hands over to a person when it has none.                                                                                 |
+| [Local_Info_Agent](agents/Local_Info_Agent/)             | Customers      | Gives weather and opening hours for a fictional resort. Uses sample data; shows Apex and Flow actions together.                                                                  |
+| [Lead_Nurturing](agents/Lead_Nurturing/)                 | Sales          | Qualifies leads, books meetings, drafts and sends approved follow-ups, and updates status and score.                                                                             |
+| [Opportunity_Strategy](agents/Opportunity_Strategy/)     | Sales          | Reviews a deal, compares it with similar wins, and suggests a plan and next steps.                                                                                               |
+| [Forecast_Review](agents/Forecast_Review/)               | Sales managers | Explains how the pipeline moved over a period and where the risk is. Read-only.                                                                                                  |
+| [Customer_Renewal](agents/Customer_Renewal/)             | Account teams  | Finds contracts about to expire, checks account health, and creates a renewal opportunity once you confirm.                                                                      |
+| [Executive_Briefing](agents/Executive_Briefing/)         | Executives     | Prepares a customer meeting brief from account, revenue and case data. Read-only.                                                                                                |
+| [Data_Quality](agents/Data_Quality/)                     | Admins         | Finds duplicates and missing fields, and fixes one field at a time once you confirm.                                                                                             |
+| [Case_Triage](agents/Case_Triage/)                       | Service teams  | Lists new cases, suggests a priority, type, reason and queue, flags possible duplicates, and saves once you confirm.                                                             |
+| [Service_Rep_Assistant](agents/Service_Rep_Assistant/)   | Service reps   | Summarizes a case, suggests next steps, and drafts a reply for the rep to send. Saves internal notes once you confirm.                                                           |
+| [Admin_Assistant](agents/Admin_Assistant/)               | Admins         | Explains what a user can access and why, finds custom fields that look unused, and lists users with powerful permissions. Read-only.                                             |
+| [HR_Policy_Leave](agents/HR_Policy_Leave/)               | Employees      | Answers HR policy questions only from the answers you approve, and logs leave requests for a manager to decide on.                                                               |
 
-Next: the [top 20 use cases](docs/USE-CASE-ROADMAP.md) we plan to add.
+Next: see the [roadmap](docs/USE-CASE-ROADMAP.md) of 20 use cases. Eight are built
+and 12 are still to come.
 
 ## What has been tested
 
 As of December 2026, against a Developer Edition org:
 
-- Every agent passed a check-only deployment (nothing was saved), all 77 bundled Apex tests passed, and
-  its Agent Script compiled.
-- **Not yet tested:** full conversations, prompt responses and real email
-  delivery. Run the agent's `TEST-SCRIPT.md` in a sandbox before you rely on it.
+- Every agent passed a check-only deployment, its Agent Script compiled, and all
+  177 bundled Apex tests passed.
+- Every agent was also tested in live conversations with real actions, including
+  the prompt templates. The tests covered normal requests, off-topic questions
+  and, for the agents that save after confirmation, saying yes, saying no and
+  changing the subject.
+- **Not confirmed:** that emails arrive. Six agents verify customers with a code
+  sent by email, and that email step was skipped in their live conversations. See
+  [email settings](docs/DESIGN-PATTERNS.md#email).
+- **Not tested:** publishing the agents and using them on a real channel, such as
+  messaging.
+
+AI replies vary. Run the agent's `TEST-SCRIPT.md` in a sandbox before you rely
+on it. [Design patterns](docs/DESIGN-PATTERNS.md) explains how the agents are
+built.
 
 ## Quick start
 
@@ -63,8 +83,10 @@ and an org with Agentforce turned on.
    `TEST-SCRIPT.md`.
 
 > **Deploying more than one?** Some agents ship their own copy of a shared part.
-> `Verification_Agent` and `Case_Resolution_Agent` both include the same
-> verification flows, so in one org they share a single copy, and changing it affects both.
+> `Verification_Agent`, `Case_Resolution_Agent`, `Returns_Refunds`,
+> `Billing_Help`, `Appointment_Booking` and `Cancellation_Retention` include the
+> same verification flows, so in one org they share a single copy, and changing it
+> affects all of them.
 
 ## Contributing
 

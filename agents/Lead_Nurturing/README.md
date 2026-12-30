@@ -46,7 +46,10 @@ Deploy only to a non-production sandbox, scratch, or dev org.
 4. **Working hours** — `LN_CheckCalendar` offers weekday slots from 09:00 to 17:00 in the user's time zone. Change the constants to suit.
 
 Booking a meeting creates a calendar event. It does not email an invitation.
-Emails are refused for leads who have opted out.
+Emails are refused for leads who have opted out, and for drafts that still
+contain a placeholder such as `[Your name]`.
+
+Changing a lead, booking and sending each need a clear yes. How this works: [Design patterns](../../docs/DESIGN-PATTERNS.md#saving-needs-a-clear-yes).
 
 ## Testing
 

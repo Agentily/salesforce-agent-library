@@ -12,8 +12,14 @@ config:
     description: "Internal sales-manager assistant that snapshots the pipeline, explains period-over-period forecast movement, reviews rep activity, and builds an executive forecast-change report. Read-only."
 
 variables:
-    period: mutable string = ""
-        description: "Time window label for the review (e.g. 'this quarter'). Planner-filled; Apex defaults to the current quarter when blank."
+    exec_report: mutable string = ""
+        description: "Generated forecast-change report."
+        visibility: "Internal"
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
+    period: mutable string = "this quarter"
+        description: "Period under review, for example this quarter or last month."
     pipeline_snapshot: mutable string = ""
         description: "Open pipeline grouped by stage (count/amount/weighted), from FR_PipelineSnapshot."
     stage_deltas: mutable string = ""
@@ -56,12 +62,31 @@ subagent analyze_pipeline:
 
     reasoning:
         instructions: ->
-            | Snapshot the open pipeline for the requested period (default: this quarter). Present the breakdown by stage with counts, total amount, and weighted amount, and offer to explain what moved or build the report.
+            if @variables.pipeline_snapshot == "":
+                run @actions.pipeline_snapshot
+                    with period=@variables.period
+                    set @variables.pipeline_snapshot = @outputs.snapshot
+                    set @variables.fetch_error = @outputs.errorMessage
+            | Fetched from Salesforce for {!@variables.period}:
+              {!@variables.pipeline_snapshot}
+              If the user asked for a different period, or for fresh data, call {!@actions.set_period} before replying.
+              Present the breakdown by stage with counts, total amount and weighted amount, then offer to explain what moved or build the report. Use only these figures and state the period.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
         actions:
-            tool_pipeline_snapshot: @actions.pipeline_snapshot
+            set_period: @utils.setVariables
+                description: "Switch to a different period, or fetch the data again"
                 with period=...
-                set @variables.pipeline_snapshot = @outputs.snapshot
-
+                with pipeline_snapshot=""
+                with stage_deltas=""
+                with activity_summary=""
+                with exec_report=""
+    after_reasoning:
+        # Start every request from the default period, so figures from an earlier period are never reused.
+        set @variables.period = "this quarter"
+        set @variables.pipeline_snapshot = ""
+        set @variables.stage_deltas = ""
+        set @variables.activity_summary = ""
+        set @variables.exec_report = ""
     actions:
         pipeline_snapshot:
             description: "Snapshot the open pipeline grouped by stage for the period."
@@ -79,12 +104,31 @@ subagent detect_stage_movement:
 
     reasoning:
         instructions: ->
-            | Detect what moved in the pipeline over the period: stage advances and slips, amount changes, pushed close dates, and new/won/lost deals. Summarize the drivers of forecast change.
+            if @variables.stage_deltas == "":
+                run @actions.stage_deltas
+                    with period=@variables.period
+                    set @variables.stage_deltas = @outputs.deltas
+                    set @variables.fetch_error = @outputs.errorMessage
+            | Fetched from Salesforce for {!@variables.period}:
+              {!@variables.stage_deltas}
+              If the user asked for a different period, or for fresh data, call {!@actions.set_period} before replying.
+              Explain what moved: stages, amounts, close dates, won and lost deals. Mention any data gap it reports. Use only these figures and state the period.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
         actions:
-            tool_stage_deltas: @actions.stage_deltas
+            set_period: @utils.setVariables
+                description: "Switch to a different period, or fetch the data again"
                 with period=...
-                set @variables.stage_deltas = @outputs.deltas
-
+                with pipeline_snapshot=""
+                with stage_deltas=""
+                with activity_summary=""
+                with exec_report=""
+    after_reasoning:
+        # Start every request from the default period, so figures from an earlier period are never reused.
+        set @variables.period = "this quarter"
+        set @variables.pipeline_snapshot = ""
+        set @variables.stage_deltas = ""
+        set @variables.activity_summary = ""
+        set @variables.exec_report = ""
     actions:
         stage_deltas:
             description: "Compute period-over-period stage/amount deltas from Opportunity field history."
@@ -102,12 +146,31 @@ subagent rep_activity_review:
 
     reasoning:
         instructions: ->
-            | Review how active the reps are on their open opportunities for the period — tasks and events logged per owner. Flag deals with little or no recent activity.
+            if @variables.activity_summary == "":
+                run @actions.rep_activity
+                    with period=@variables.period
+                    set @variables.activity_summary = @outputs.activitySummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            | Fetched from Salesforce for {!@variables.period}:
+              {!@variables.activity_summary}
+              If the user asked for a different period, or for fresh data, call {!@actions.set_period} before replying.
+              Present activity per owner and point out open deals with none. Use only these figures and state the period.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
         actions:
-            tool_rep_activity: @actions.rep_activity
+            set_period: @utils.setVariables
+                description: "Switch to a different period, or fetch the data again"
                 with period=...
-                set @variables.activity_summary = @outputs.activitySummary
-
+                with pipeline_snapshot=""
+                with stage_deltas=""
+                with activity_summary=""
+                with exec_report=""
+    after_reasoning:
+        # Start every request from the default period, so figures from an earlier period are never reused.
+        set @variables.period = "this quarter"
+        set @variables.pipeline_snapshot = ""
+        set @variables.stage_deltas = ""
+        set @variables.activity_summary = ""
+        set @variables.exec_report = ""
     actions:
         rep_activity:
             description: "Roll up rep activity (tasks/events) on open opportunities for the period."
@@ -125,23 +188,54 @@ subagent build_report:
 
     reasoning:
         instructions: ->
-            | Build an executive forecast-change report. First gather whatever is missing for the requested period, using the snapshot, movement and rep-activity actions; do not ask the user to run them. If the user names a different period from the data already gathered, gather it again. Then build the report and present it. Mention any data gaps the actions reported.
+            if @variables.pipeline_snapshot == "":
+                run @actions.pipeline_snapshot
+                    with period=@variables.period
+                    set @variables.pipeline_snapshot = @outputs.snapshot
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.stage_deltas == "":
+                run @actions.stage_deltas
+                    with period=@variables.period
+                    set @variables.stage_deltas = @outputs.deltas
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.activity_summary == "":
+                run @actions.rep_activity
+                    with period=@variables.period
+                    set @variables.activity_summary = @outputs.activitySummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.pipeline_snapshot != "" and @variables.exec_report == "":
+                run @actions.build_exec_report
+                    with "Input:snapshot"=@variables.pipeline_snapshot
+                    with "Input:deltas"=@variables.stage_deltas
+                    with "Input:activity"=@variables.activity_summary
+                    set @variables.exec_report = @outputs.promptResponse
+            if @variables.exec_report != "":
+                | Report for {!@variables.period}:
+                  {!@variables.exec_report}
+                  If the user asked for a different period, or for fresh data, call {!@actions.set_period} before replying.
+                  Otherwise present the report in full, without adding facts, and mention any data gaps.
+            if @variables.exec_report == "":
+                | The report could not be generated. Say so, then list only these fetched facts for {!@variables.period}:
+                  {!@variables.pipeline_snapshot}
+                  {!@variables.stage_deltas}
+                  {!@variables.activity_summary}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  If the user asked for a different period, or for fresh data, call {!@actions.set_period} before replying.
         actions:
-            tool_pipeline_snapshot: @actions.pipeline_snapshot
+            set_period: @utils.setVariables
+                description: "Switch to a different period, or fetch the data again"
                 with period=...
-                set @variables.pipeline_snapshot = @outputs.snapshot
-            tool_stage_deltas: @actions.stage_deltas
-                with period=...
-                set @variables.stage_deltas = @outputs.deltas
-            tool_rep_activity: @actions.rep_activity
-                with period=...
-                set @variables.activity_summary = @outputs.activitySummary
-            tool_build_exec_report: @actions.build_exec_report
-                available when @variables.pipeline_snapshot != "" and @variables.stage_deltas != ""
-                with "Input:snapshot"=@variables.pipeline_snapshot
-                with "Input:deltas"=@variables.stage_deltas
-                with "Input:activity"=@variables.activity_summary
-
+                with pipeline_snapshot=""
+                with stage_deltas=""
+                with activity_summary=""
+                with exec_report=""
+    after_reasoning:
+        # Start every request from the default period, so figures from an earlier period are never reused.
+        set @variables.period = "this quarter"
+        set @variables.pipeline_snapshot = ""
+        set @variables.stage_deltas = ""
+        set @variables.activity_summary = ""
+        set @variables.exec_report = ""
     actions:
         pipeline_snapshot:
             description: "Snapshot the open pipeline grouped by stage for the period."

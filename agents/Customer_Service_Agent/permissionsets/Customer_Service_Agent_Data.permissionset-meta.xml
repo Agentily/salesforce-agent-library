@@ -8,6 +8,11 @@
   >Grants access to custom fields and classes used by the Customer Service Agent recipe.</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Case.IsEscalated</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Case.Escalation_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>

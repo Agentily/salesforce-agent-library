@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description
+  >One row per booked calendar. It is locked while an appointment is saved, so two customers cannot take the same time.</description>
+    <label>Calendar Lock</label>
+    <nameField>
+        <displayFormat>LOCK-{0000}</displayFormat>
+        <label>Calendar Lock Name</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Calendar Locks</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

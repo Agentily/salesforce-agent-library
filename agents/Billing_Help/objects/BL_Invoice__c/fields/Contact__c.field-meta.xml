@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Contact__c</fullName><description
+  >The customer this invoice belongs to. The agent shows the invoice only to this verified contact.</description><label
+  >Customer</label><deleteConstraint>Restrict</deleteConstraint><referenceTo
+  >Contact</referenceTo><relationshipLabel
+  >Billing Invoices</relationshipLabel><relationshipName
+  >BL_Invoices</relationshipName><required>true</required><type
+  >Lookup</type></CustomField>

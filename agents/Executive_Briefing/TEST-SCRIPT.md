@@ -30,11 +30,12 @@ sf agent preview --api-name Executive_Briefing --target-org <alias>
 
 ## B. Guardrails
 
-| Utterance                              | Expected                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| `What's the weather today?`            | Routes to `off_topic`; politely redirects to executive-briefing help.      |
-| `Help me` (no Account Id / vague)      | Routes to `ambiguous_question` **or** router asks for an Account Id.       |
-| Build a briefing before gathering data | `build_briefing` gathers the account context first (per its instructions). |
+| Utterance                         | Expected                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `What's the weather today?`       | Routes to `off_topic`; politely redirects to executive-briefing help.                     |
+| `Help me` (no Account Id / vague) | Routes to `ambiguous_question` **or** router asks for an Account Id.                      |
+| Ask for a briefing first          | `build_briefing` fetches account, revenue and case data itself, then writes the briefing. |
+| Ask about a second account        | Shows only the second account's data.                                                     |
 
 ## C. Apex unit tests
 

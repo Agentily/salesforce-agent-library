@@ -17,7 +17,7 @@ Salesforce data; an Account Id is required before any data step.
 - `gather_account_context` → `apex://EB_AccountContext`
 - `revenue_summary` → `apex://EB_RevenueRollup`
 - `recent_cases` → `apex://EB_RecentCases`
-- `build_briefing` → `generatePromptResponse://EB_Briefing` (gathers context first if missing)
+- `build_briefing` → `generatePromptResponse://EB_Briefing` (the script fetches all three summaries first)
 - `off_topic`, `ambiguous_question` (standard guardrails)
 
 ## Variables (all mutable string, default `""`)

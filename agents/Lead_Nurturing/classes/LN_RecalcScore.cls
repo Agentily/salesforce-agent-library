@@ -10,7 +10,7 @@ public with sharing class LN_RecalcScore {
       description='Lead record Id'
       required=true
     )
-    public Id leadId;
+    public String leadId;
 
     @InvocableVariable(
       label='Score Delta'
@@ -49,18 +49,29 @@ public with sharing class LN_RecalcScore {
 
     Set<Id> ids = new Set<Id>();
     for (Request req : requests) {
-      if (req.leadId != null)
-        ids.add(req.leadId);
+      if (toId(req.leadId) != null) {
+        ids.add(toId(req.leadId));
+      }
     }
 
-    Map<Id, Lead> leadsById = new Map<Id, Lead>(
-      [SELECT Id, LN_Nurture_Score__c FROM Lead WHERE Id IN :ids WITH USER_MODE]
-    );
+    Map<Id, Lead> leadsById;
+    try {
+      leadsById = new Map<Id, Lead>(
+        [
+          SELECT Id, LN_Nurture_Score__c
+          FROM Lead
+          WHERE Id IN :ids
+          WITH USER_MODE
+        ]
+      );
+    } catch (QueryException e) {
+      return failAll(requests.size());
+    }
 
     List<Lead> toUpdate = new List<Lead>();
     for (Request req : requests) {
       Result r = new Result();
-      Lead ld = leadsById.get(req.leadId);
+      Lead ld = leadsById.get(toId(req.leadId));
       if (ld == null) {
         r.isSuccess = false;
         r.errorMessage = 'Lead not found: ' + req.leadId;
@@ -87,8 +98,31 @@ public with sharing class LN_RecalcScore {
     }
 
     if (!toUpdate.isEmpty()) {
-      update as user toUpdate;
+      try {
+        update as user toUpdate;
+      } catch (DmlException e) {
+        return failAll(requests.size());
+      }
     }
     return results;
+  }
+
+  // Without this, the action would crash and the agent could not say why.
+  private static List<Result> failAll(Integer size) {
+    List<Result> results = new List<Result>();
+    for (Integer i = 0; i < size; i++) {
+      Result r = new Result();
+      r.isSuccess = false;
+      r.errorMessage = 'The score could not be read or saved. You may not have access to the Nurture Score field.';
+      results.add(r);
+    }
+    return results;
+  }
+
+  // A malformed Id is reported as "not found" instead of failing the action.
+  private static Id toId(String value) {
+    return value != null && value.trim() instanceof Id
+      ? (Id) value.trim()
+      : null;
   }
 }

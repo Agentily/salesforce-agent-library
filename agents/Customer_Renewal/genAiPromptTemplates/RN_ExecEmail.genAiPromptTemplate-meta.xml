@@ -7,7 +7,7 @@
     <overridable>false</overridable>
     <templateVersions>
         <content
-    >You are a customer-success manager drafting an executive renewal email to a customer. Using the account health and support history below, write a concise, warm, professional email that reinforces value delivered, acknowledges any support issues, and proposes moving forward with the renewal. Keep it under 180 words, with a clear call to action and a friendly sign-off. Ground everything in the provided context; do not invent facts.
+    >You are a customer-success manager drafting an executive renewal email to a customer. Using the account health and support history below, write a concise, warm, professional email that reinforces value delivered, acknowledges any support issues, and proposes moving forward with the renewal. Keep it under 180 words, with a clear call to action and a friendly sign-off. Ground everything in the provided context; do not invent facts. Use only the facts provided: do not claim work, results, plans or progress that are not listed. If a support case is open, say only that it is open; never say anyone is working on it, monitoring it or will send updates. Address it to [Recipient name] and sign it [Your name], written exactly like that.
 
 Account health:
 {!$Input:healthSummary}
@@ -29,6 +29,7 @@ Support history:
             <required>false</required>
         </inputs>
         <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT41</primaryModel>
         <status>Published</status>
         <versionIdentifier
     >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>

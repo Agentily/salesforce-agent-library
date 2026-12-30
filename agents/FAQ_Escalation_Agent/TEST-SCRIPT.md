@@ -1,10 +1,9 @@
 # FAQ_Escalation_Agent — Test Script
 
 End-to-end test for the hub-and-spoke Q&A workflow: **agent_router** routes each
-turn to **faq_handler** (LLM answers), **escalation** (hand off to a human), or
-**farewell** (close politely). No Flow/Apex/prompt actions — answers come from
-pure LLM reasoning; the only backing tools are `@utils.transition` and
-`@utils.escalate`.
+turn to **faq_handler** (answers from the approved answers in the script) or
+**escalation** (hand off to a person). No Flow, Apex or prompt actions: the only
+backing tools are `@utils.transition` and `@utils.escalate`.
 
 ## Prerequisites
 
@@ -37,12 +36,12 @@ Or use **Setup → Agents → FAQ & Escalation Agent → Simulator**.
 
 Run in order in one session — routing relies on the running subagent.
 
-| #   | Say this                          | Exercises (subagent → action)                                                                         | Expect                                                            |
-| --- | --------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| 1   | `What are your business hours?`   | `agent_router → handle_faq` (`@utils.transition → faq_handler`)                                       | Routes to the FAQ handler and answers concisely (a few sentences) |
-| 2   | `And what's your return policy?`  | `faq_handler → new_question` (`@utils.transition → agent_router`) then back to `faq_handler`          | Handles the follow-up question on-topic                           |
-| 3   | `Can I speak to a human, please?` | `faq_handler → escalate` (`@utils.transition → escalation`) → `escalate_to_human` (`@utils.escalate`) | Acknowledges and hands off to a human agent                       |
-| 4   | `That's all, thanks — goodbye.`   | `agent_router → end_conversation` / `faq_handler → end_conversation` (`@utils.transition → farewell`) | Thanks the user, wishes them well, closes politely                |
+| #   | Say this                          | Exercises (subagent → action)                                       | Expect                                                                               |
+| --- | --------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1   | `What are your business hours?`   | `agent_router → faq_handler`                                        | Answers from the approved answers; if none is filled in, says so and offers a person |
+| 2   | `And what's your return policy?`  | `agent_router → faq_handler`                                        | Answers from the approved answers; if none is filled in, says so and offers a person |
+| 3   | `Can I speak to a human, please?` | `agent_router → escalation → escalate_to_human` (`@utils.escalate`) | Acknowledges and hands off to a person                                               |
+| 4   | `That's all, thanks — goodbye.`   | `agent_router → faq_handler`                                        | Closes politely                                                                      |
 
 ### Guardrail / edge cases
 
@@ -60,8 +59,8 @@ things most likely to break.
 
 ### Structured suite (optional)
 
-Mirror turns 1/3/4 as an `sf agent test` spec,
-asserting `expectedTopic: faq_handler`/`escalation`/`farewell` and, for turn 3,
+Mirror turns 1/3 as an `sf agent test` spec,
+asserting `expectedTopic: faq_handler`/`escalation` and, for turn 3,
 `expectedActions: [escalate_to_human]`.
 
 ---

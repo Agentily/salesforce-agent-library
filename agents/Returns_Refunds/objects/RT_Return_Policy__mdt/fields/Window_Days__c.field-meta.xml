@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Window_Days__c</fullName>
+    <label>Return Window (Days)</label>
+    <description
+  >Days after the order start date in which a return can be requested.</description>
+    <inlineHelpText
+  >Days after the order start date in which a return can be requested.</inlineHelpText>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <type>Number</type><precision>4</precision><scale>0</scale><required
+  >true</required>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AB_Status__c</fullName>
+    <description
+  >Booked or Cancelled for appointments made by the Appointment Booking agent. Blank on every other event, which the agent never shows to customers.</description>
+    <label>Booking Status</label>
+    <length>20</length>
+    <type>Text</type>
+</CustomField>

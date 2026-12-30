@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Working_Days__c</fullName>
+    <description
+  >Days that can be booked, separated by commas: Mon,Tue,Wed,Thu,Fri,Sat,Sun.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Working Days</label>
+    <length>40</length>
+    <type>Text</type>
+</CustomField>

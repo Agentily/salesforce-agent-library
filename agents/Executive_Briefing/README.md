@@ -60,11 +60,8 @@ sf project deploy start -d agents/Executive_Briefing --target-org <your-org-alia
 
 Deploy only to a non-production sandbox, scratch, dev, or demo org.
 
-> **Prompt template note:** `EB_Briefing` ships with an `activeVersionIdentifier`
-> from the org where it was built. On a fresh org, deploy the template first
-> with `<status>Published</status>` and no version identifiers, retrieve it to
-> read the org-assigned `<versionIdentifier>`, copy that into
-> `<activeVersionIdentifier>`, and redeploy (the standard 2-pass recipe).
+> **Prompt template note:** see [Prompt templates](../../docs/DESIGN-PATTERNS.md#prompt-templates)
+> if the briefing fails with a model error or an edit does not take effect.
 
 ## Post-Deploy Configuration
 

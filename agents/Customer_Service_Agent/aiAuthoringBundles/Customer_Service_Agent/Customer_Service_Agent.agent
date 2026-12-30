@@ -25,6 +25,8 @@ variables:
       description: "Id of the case created in this session, never shown to the customer"
    case_number: mutable string = ""
       description: "Case number to share with the customer"
+   escalation_tried: mutable boolean = False
+      description: "Whether escalating the case has been attempted"
    case_escalated: mutable boolean = False
       description: "Whether the case has been escalated"
    EndUserId: linked string
@@ -61,11 +63,16 @@ start_agent agent_router:
    description: "Welcome customers and route to triage"
 
    reasoning:
-      instructions:|
-         Select the tool that best matches the user's message and conversation history. If it's unclear, make your best guess.
+      instructions:->
+         if @variables.kb_search_complete:
+            transition to @subagent.resolution
+         | If the customer asks for a person, call {!@actions.escalate_to_human} now. For any problem or question about their service or account, start triage.
+           If the message has no detail, ask what the problem is. Do not answer unrelated general questions; say what you can help with.
       actions:
          begin_triage: @utils.transition to @subagent.triage
-            description: "Start the customer service triage process"
+            description: "Start triage for a problem the customer has described"
+         escalate_to_human: @utils.escalate
+            description: "Transfer to a human agent when the customer asks for one"
 
 # SUBAGENT 1: Triage
 subagent triage:
@@ -133,11 +140,11 @@ subagent triage:
                set @variables.kb_article_content = @outputs.top_article
                set @variables.kb_article_found = @outputs.top_article != ""
                set @variables.kb_search_complete = True
+         if @variables.kb_search_complete:
+            transition to @subagent.resolution
 
          if not @variables.issue_description:
             | You MUST call {!@actions.collect_info} immediately. Extract customer_id if mentioned (otherwise leave empty) and issue_description from the user's messages. Any mention of a problem or topic counts as an issue description — save it even if brief. Never ask clarifying questions before calling collect_info.
-         if @variables.kb_search_complete:
-            | Triage is complete. Inform the customer their issue has been identified and you are resolving it.
 
       actions:
          collect_info: @utils.setVariables
@@ -195,14 +202,17 @@ subagent resolution:
          if @variables.kb_article_found:
             | Share this solution, and ask whether it solved the problem: {!@variables.kb_article_content}
               If it did not, call {!@actions.escalate_to_specialist}.
-         if not @variables.kb_article_found:
+         if not @variables.kb_article_found and not @variables.escalation_tried:
             | No matching solution was found. Once the case exists, call {!@actions.escalate_to_specialist}.
+         if @variables.escalation_tried and not @variables.case_escalated:
+            | The case could not be escalated. Say the case is open but was not escalated, and offer to transfer the customer to a person.
          if @variables.case_escalated:
             | The case is escalated. Say a specialist will follow up; do not promise a time or name a person.
          if @variables.customer_tier == "Premium":
             | This is a Premium customer. Offer a live agent straight away.
-         | If the customer asks for a person, call {!@actions.escalate_to_human}.
-           If they raise a different issue, call {!@actions.start_new_issue}.
+         | If the customer's latest message asks for a person, call {!@actions.escalate_to_human} now, before replying. Do not offer a specialist follow-up instead.
+           If they raise a different problem with their service or account, call {!@actions.start_new_issue}.
+           For anything unrelated to support, say what you can help with. Never open a case for it.
 
       actions:
          create_support_case: @actions.create_case
@@ -213,16 +223,17 @@ subagent resolution:
             set @variables.case_number = @outputs.case_number
 
          escalate_to_specialist: @actions.escalate_case
-            available when @variables.case_id and not @variables.case_escalated
+            available when @variables.case_id and not @variables.escalation_tried
             with case_id=@variables.case_id
             with reason=...
+            set @variables.escalation_tried = True
             set @variables.case_escalated = @outputs.escalated
 
          escalate_to_human: @utils.escalate
             description: "Transfer to a human agent when the customer asks for one"
 
          start_new_issue: @utils.setVariables
-            description: "Save a different issue the customer has raised, so it can be triaged"
+            description: "Save a different service or account problem the customer has raised. Never use it for general questions."
             with issue_description=...
             with issue_type=""
             with kb_article_content=""
@@ -231,6 +242,7 @@ subagent resolution:
             with case_id=""
             with case_number=""
             with case_escalated=False
+            with escalation_tried=False
 
    after_reasoning:
       if not @variables.kb_search_complete:

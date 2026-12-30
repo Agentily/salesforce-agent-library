@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reason__c</fullName>
+    <description>The cancellation reason that this offer fits.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <inlineHelpText
+  >The cancellation reason that this offer fits.</inlineHelpText>
+    <label>Reason</label>
+    <required>true</required><type>Picklist</type><valueSet><restricted
+    >true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName
+        >price</fullName><default>false</default><label
+        >Too expensive</label></value><value><fullName>usage</fullName><default
+        >false</default><label>Not using it enough</label></value><value
+      ><fullName>features</fullName><default>false</default><label
+        >Missing something</label></value><value><fullName
+        >service</fullName><default>false</default><label
+        >Problem or poor service</label></value><value><fullName
+        >moving</fullName><default>false</default><label
+        >Moving or life change</label></value><value><fullName
+        >other</fullName><default>false</default><label
+        >Another reason</label></value><value><fullName>any</fullName><default
+        >false</default><label
+        >Any reason given</label></value></valueSetDefinition></valueSet>
+</CustomField>

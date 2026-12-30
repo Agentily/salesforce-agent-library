@@ -12,10 +12,28 @@ config:
     description: "Internal customer-success / AE assistant that finds expiring contracts, assesses account health and support history, and (on confirmation) creates a renewal opportunity, drafts an executive email, and builds a success plan."
 
 variables:
+    confirm_step: mutable string = ""
+        description: "Which save or send step is waiting for the user to confirm."
+        visibility: "Internal"
+    days_ahead: mutable string = "90"
+        description: "How many days ahead to look for expiring contracts."
+        visibility: "Internal"
+    contracts_summary: mutable string = ""
+        description: "Contracts expiring in the chosen window."
+        visibility: "Internal"
+    renewal_email: mutable string = ""
+        description: "Generated renewal email draft."
+        visibility: "Internal"
+    success_plan_text: mutable string = ""
+        description: "Generated success plan."
+        visibility: "Internal"
+    record_found: mutable boolean = False
+        description: "True once the chosen record has been fetched."
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
     account_id: mutable string = ""
         description: "Target Account Id. Echoed/captured by the health check; read by support history, renewal opp, and prompts."
-    contract_id: mutable string = ""
-        description: "The expiring Contract in focus."
     health_summary: mutable string = ""
         description: "Account health assessment, from RN_HealthScore. Fed to the email and success-plan prompts."
     support_summary: mutable string = ""
@@ -30,14 +48,22 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the user and route to the appropriate renewal subagent based on the request."
 
+    before_reasoning:
+        # A confirmation is pending: go straight back to the subagent that asked.
+        if @variables.confirm_step == "build_renewal_opp":
+            transition to @subagent.build_renewal_opp
+        # The user moved on instead of confirming: drop the pending confirmation.
+        if @variables.confirm_step == "changed":
+            set @variables.confirm_step = ""
     reasoning:
         instructions: ->
             | You help customer-success and account teams manage renewals. Route the request to the best subagent based on intent and conversation history.
+              Hand every request to a subagent straight away. Never propose a change or ask the user to confirm one yourself; the subagent does that.
               Route to:
                 - Find expiring contracts
                 - Assess account health
                 - Review support history
-                - Create the renewal opportunity (only on confirmation)
+                - Create the renewal opportunity
                 - Draft the executive renewal email
                 - Build a customer success plan
               If an Account Id is needed and not known, ask for it.
@@ -51,7 +77,7 @@ start_agent agent_router:
             go_to_review_support_history: @utils.transition to @subagent.review_support_history
                 description: "Review an account's recent support history."
             go_to_build_renewal_opp: @utils.transition to @subagent.build_renewal_opp
-                description: "Create a renewal opportunity (after confirmation)."
+                description: "Create a renewal opportunity."
             go_to_draft_exec_email: @utils.transition to @subagent.draft_exec_email
                 description: "Draft an executive renewal email."
             go_to_success_plan: @utils.transition to @subagent.success_plan
@@ -63,11 +89,25 @@ subagent find_expiring_contracts:
 
     reasoning:
         instructions: ->
-            | List contracts expiring within the requested window (default 90 days): account, contract number, and end date. Do not state a contract value; it is not returned. Do not show record Ids unless asked, but use them for later steps. Offer to assess the health of an account from the list.
+            if @variables.contracts_summary == "":
+                run @actions.find_expiring
+                    with daysAhead=@variables.days_ahead
+                    set @variables.contracts_summary = @outputs.contractsSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            | Contracts ending in the next {!@variables.days_ahead} days, fetched from Salesforce:
+              {!@variables.contracts_summary}
+              If the user asked for a different number of days, or for fresh data, call {!@actions.set_window} before replying.
+              Otherwise list these contracts only: account, Account Id, contract number and end date. Do not state a contract value; it is not returned. Offer to assess the health of an account from the list.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
         actions:
-            tool_find_expiring: @actions.find_expiring
-                with daysAhead=...
-
+            set_window: @utils.setVariables
+                description: "Look a different number of days ahead, or fetch the list again"
+                with days_ahead=...
+                with contracts_summary=""
+    after_reasoning:
+        set @variables.confirm_step = ""
+        set @variables.days_ahead = "90"
+        set @variables.contracts_summary = ""
     actions:
         find_expiring:
             description: "Find Contracts with an end date within the given number of days ahead."
@@ -86,13 +126,45 @@ subagent assess_health:
 
     reasoning:
         instructions: ->
-            | Assess the account's renewal health using open/recent cases, activity recency, and deal history. If the Account Id is unknown, ask for it. Present a clear health summary and band.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.health_summary == "":
+                run @actions.health_score
+                    with accountId=@variables.account_id
+                    set @variables.health_summary = @outputs.healthSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this account:
+                  {!@variables.health_summary}
+                  Present the health band and the figures behind it. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_health_score: @actions.health_score
-                with accountId=...
-                set @variables.account_id = @outputs.accountId
-                set @variables.health_summary = @outputs.healthSummary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with health_summary=""
+                with support_summary=""
+                with renewal_email=""
+                with success_plan_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.health_summary = ""
+        set @variables.support_summary = ""
+        set @variables.renewal_email = ""
+        set @variables.success_plan_text = ""
     actions:
         health_score:
             description: "Compute an account health summary from cases, activity, and deal history."
@@ -111,12 +183,45 @@ subagent review_support_history:
 
     reasoning:
         instructions: ->
-            | Review the account's recent support history — recent cases with subject, status, priority, and any escalations. If the Account Id is unknown, ask for it.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.support_summary == "":
+                run @actions.support_history
+                    with accountId=@variables.account_id
+                    set @variables.support_summary = @outputs.supportSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this account:
+                  {!@variables.support_summary}
+                  Present the recent cases with subject, status, priority and any escalations. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_support_history: @actions.support_history
-                with accountId=...
-                set @variables.support_summary = @outputs.supportSummary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with health_summary=""
+                with support_summary=""
+                with renewal_email=""
+                with success_plan_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.health_summary = ""
+        set @variables.support_summary = ""
+        set @variables.renewal_email = ""
+        set @variables.success_plan_text = ""
     actions:
         support_history:
             description: "Summarize the account's recent support cases."
@@ -134,14 +239,100 @@ subagent build_renewal_opp:
 
     reasoning:
         instructions: ->
-            | Propose creating a renewal Opportunity for the account and expiring contract. Only after the user explicitly confirms, create it with create_renewal_opp. If the account or contract is unknown, ask or offer to find expiring contracts first.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.contracts_summary == "":
+                run @actions.find_expiring
+                    with daysAhead=@variables.days_ahead
+                    set @variables.contracts_summary = @outputs.contractsSummary
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "":
+                | Contracts ending in the next {!@variables.days_ahead} days: {!@variables.contracts_summary}
+                  Propose a renewal opportunity for the account: repeat its Id, the contract if known, and the opportunity name, then ask the user to confirm.
+                  Only after they confirm, call {!@actions.tool_create_renewal_opp}. Leave contractId blank if the contract is not known; never invent one. The opportunity name is not the account name; give an account name only if the user or the contract list did.
+                  Say it was created only if isSuccess is true; otherwise give the errorMessage.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.confirm_step == "build_renewal_opp":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Call {!@actions.tool_create_renewal_opp}.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "build_renewal_opp" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "build_renewal_opp"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "build_renewal_opp"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "build_renewal_opp"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "build_renewal_opp"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "build_renewal_opp"
+                with confirm_step="changed"
+                with account_id=""
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "build_renewal_opp"
+                with account_id=...
+                with health_summary=""
+                with support_summary=""
+                with renewal_email=""
+                with success_plan_text=""
+                with confirm_step=""
             tool_create_renewal_opp: @actions.create_renewal_opp
-                with accountId=...
+                available when @variables.account_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with accountId=@variables.account_id
                 with contractId=...
                 with renewalName=...
-
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "build_renewal_opp":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.health_summary = ""
+        set @variables.support_summary = ""
+        set @variables.renewal_email = ""
+        set @variables.success_plan_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.account_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "build_renewal_opp"
     actions:
+        find_expiring:
+            description: "Find Contracts with an end date within the given number of days ahead."
+            target: "apex://RN_ExpiringContracts"
+            inputs:
+                daysAhead: string
+            outputs:
+                contractsSummary: string
+                matchCount: string
+                isSuccess: boolean
+                errorMessage: string
         create_renewal_opp:
             description: "Create a renewal Opportunity for the account/contract."
             target: "flow://RN_CreateRenewalOpp"
@@ -160,20 +351,59 @@ subagent draft_exec_email:
 
     reasoning:
         instructions: ->
-            | Draft a concise, professional executive renewal email grounded in the account's health and support history. If either is missing, or belongs to a different account, fetch it first; ask only for the account if it is unknown. Present the result and offer to refine it.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.health_summary == "":
+                run @actions.health_score
+                    with accountId=@variables.account_id
+                    set @variables.health_summary = @outputs.healthSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.support_summary == "" and @variables.record_found == True:
+                run @actions.support_history
+                    with accountId=@variables.account_id
+                    set @variables.support_summary = @outputs.supportSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.health_summary != "" and @variables.renewal_email == "" and @variables.record_found == True:
+                run @actions.draft_exec_email
+                    with "Input:healthSummary"=@variables.health_summary
+                    with "Input:supportSummary"=@variables.support_summary
+                    set @variables.renewal_email = @outputs.promptResponse
+            if @variables.account_id != "" and @variables.renewal_email != "" and @variables.record_found == True:
+                | Present this renewal email and offer to refine it. If the user asked to change an earlier version, revise that version from the conversation instead. Do not add facts:
+                  {!@variables.renewal_email}
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.renewal_email == "" and @variables.record_found == True:
+                | The renewal email could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.health_summary}
+                  {!@variables.support_summary}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_health_score: @actions.health_score
-                with accountId=...
-                set @variables.account_id = @outputs.accountId
-                set @variables.health_summary = @outputs.healthSummary
-            tool_support_history: @actions.support_history
-                with accountId=...
-                set @variables.support_summary = @outputs.supportSummary
-            tool_draft_exec_email: @actions.draft_exec_email
-                available when @variables.health_summary != ""
-                with "Input:healthSummary"=@variables.health_summary
-                with "Input:supportSummary"=@variables.support_summary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with health_summary=""
+                with support_summary=""
+                with renewal_email=""
+                with success_plan_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.health_summary = ""
+        set @variables.support_summary = ""
+        set @variables.renewal_email = ""
+        set @variables.success_plan_text = ""
     actions:
         health_score:
             description: "Compute an account health summary from cases, activity, and deal history."
@@ -209,20 +439,59 @@ subagent success_plan:
 
     reasoning:
         instructions: ->
-            | Build a renewal success plan (risks, goals, milestones) grounded in the account's health and support history. If either is missing, or belongs to a different account, fetch it first; ask only for the account if it is unknown. Present the result and offer to refine it.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.health_summary == "":
+                run @actions.health_score
+                    with accountId=@variables.account_id
+                    set @variables.health_summary = @outputs.healthSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.support_summary == "" and @variables.record_found == True:
+                run @actions.support_history
+                    with accountId=@variables.account_id
+                    set @variables.support_summary = @outputs.supportSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.health_summary != "" and @variables.success_plan_text == "" and @variables.record_found == True:
+                run @actions.build_success_plan
+                    with "Input:healthSummary"=@variables.health_summary
+                    with "Input:supportSummary"=@variables.support_summary
+                    set @variables.success_plan_text = @outputs.promptResponse
+            if @variables.account_id != "" and @variables.success_plan_text != "" and @variables.record_found == True:
+                | Present this success plan and offer to refine it. If the user asked to change an earlier version, revise that version from the conversation instead. Do not add facts:
+                  {!@variables.success_plan_text}
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.success_plan_text == "" and @variables.record_found == True:
+                | The success plan could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.health_summary}
+                  {!@variables.support_summary}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_health_score: @actions.health_score
-                with accountId=...
-                set @variables.account_id = @outputs.accountId
-                set @variables.health_summary = @outputs.healthSummary
-            tool_support_history: @actions.support_history
-                with accountId=...
-                set @variables.support_summary = @outputs.supportSummary
-            tool_build_success_plan: @actions.build_success_plan
-                available when @variables.health_summary != ""
-                with "Input:healthSummary"=@variables.health_summary
-                with "Input:supportSummary"=@variables.support_summary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with health_summary=""
+                with support_summary=""
+                with renewal_email=""
+                with success_plan_text=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.health_summary = ""
+        set @variables.support_summary = ""
+        set @variables.renewal_email = ""
+        set @variables.success_plan_text = ""
     actions:
         health_score:
             description: "Compute an account health summary from cases, activity, and deal history."

@@ -62,9 +62,9 @@ Deploy only to a non-production sandbox, scratch, or dev org.
 
 ## Testing
 
-- Apex: `sf apex run test --tests DQ_DuplicateScanTest --tests DQ_CompletenessScanTest --tests DQ_RemediateTest --result-format human` (14 tests, all green).
+- Apex: `sf apex run test --tests DQ_DuplicateScanTest --tests DQ_CompletenessScanTest --tests DQ_RemediateTest --result-format human` (15 tests).
 - Conversational: `sf agent preview --api-name Data_Quality --use-live-actions` and walk the flow in `TEST-SCRIPT.md`.
-- **Known behavior:** the very first user turn of a session is consumed by the router transition, so the first requested action narrates ("scanning…") rather than returning data; the same request on the next turn executes and returns live data. Lead with a warm-up turn (e.g. a greeting) or simply repeat the request.
+- Saving needs a clear yes. How this works: [Design patterns](../../docs/DESIGN-PATTERNS.md#saving-needs-a-clear-yes).
 
 ## Owner
 

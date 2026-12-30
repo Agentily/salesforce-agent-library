@@ -12,8 +12,21 @@ config:
     description: "Internal data-steward assistant that scans for duplicate and incomplete records, remediates a specific field on a specific record after user confirmation, and produces a prioritized data-quality review."
 
 variables:
-    object_name: mutable string = ""
-        description: "Salesforce object API name to analyze (e.g. 'Account', 'Contact'). Planner-filled; Apex defaults to 'Account' when blank."
+    confirm_step: mutable string = ""
+        description: "Which save or send step is waiting for the user to confirm."
+        visibility: "Internal"
+    contact_duplicates: mutable string = ""
+        description: "Duplicate Contact groups, by Email."
+        visibility: "Internal"
+    contact_completeness: mutable string = ""
+        description: "Missing key fields on Contacts."
+        visibility: "Internal"
+    review_text: mutable string = ""
+        description: "Generated data-quality review."
+        visibility: "Internal"
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
     duplicates_summary: mutable string = ""
         description: "Groups of likely duplicate records found, from DQ_DuplicateScan."
     completeness_summary: mutable string = ""
@@ -28,13 +41,21 @@ start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the data steward and route to the appropriate data-quality subagent based on the request."
 
+    before_reasoning:
+        # A confirmation is pending: go straight back to the subagent that asked.
+        if @variables.confirm_step == "remediate":
+            transition to @subagent.remediate
+        # The user moved on instead of confirming: drop the pending confirmation.
+        if @variables.confirm_step == "changed":
+            set @variables.confirm_step = ""
     reasoning:
         instructions: ->
             | You help data stewards find and fix data-quality problems in Salesforce. Route the request to the best subagent based on intent and conversation history.
+              Hand every request to a subagent straight away. Never propose a change or ask the user to confirm one yourself; the subagent does that.
               Route to:
                 - Scan an object for likely duplicate records
                 - Scan an object for records missing key fields (completeness)
-                - Remediate a specific field on a specific record (a write — requires confirmation)
+                - Remediate a specific field on a specific record
                 - Build a prioritized data-quality review report
         actions:
             go_to_off_topic: @utils.transition to @subagent.off_topic
@@ -44,7 +65,7 @@ start_agent agent_router:
             go_to_scan_completeness: @utils.transition to @subagent.scan_completeness
                 description: "Scan an object for records missing key fields."
             go_to_remediate: @utils.transition to @subagent.remediate
-                description: "Fix a specific field on a specific record after user confirmation."
+                description: "Fix a specific field on a specific record."
             go_to_report: @utils.transition to @subagent.report
                 description: "Build a prioritized data-quality review report."
 
@@ -54,12 +75,23 @@ subagent scan_duplicates:
 
     reasoning:
         instructions: ->
-            | You MUST call the scan_duplicates action right now, in this same turn, before you write any reply. It is a synchronous action that returns its result instantly — it is NOT a background job, so never say a scan is "running" or "will complete" or ask the user to wait. Pass the object the user named as objectName (leave blank to default to Account). Do NOT ask any clarifying questions. Your reply must contain the duplicatesSummary text the action returned (the duplicate groups with their match key and counts); if you have not received that text, you have not called the action yet — call it. If it failed, report the errorMessage. After presenting the results, briefly offer to scan completeness or build the review report.
-        actions:
-            tool_scan_duplicates: @actions.scan_duplicates
-                with objectName=...
+            # The script runs the scans, so the model can never answer without real data.
+            run @actions.scan_duplicates
+                with objectName="Account"
                 set @variables.duplicates_summary = @outputs.duplicatesSummary
-
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.scan_duplicates
+                with objectName="Contact"
+                set @variables.contact_duplicates = @outputs.duplicatesSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            | The scans have just run. Results from Salesforce:
+              Accounts: {!@variables.duplicates_summary}
+              Contacts: {!@variables.contact_duplicates}
+              Present the result for the object the user asked about (Accounts if they named none), exactly as given. Only Account and Contact can be scanned; say so if they asked for anything else.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+              Then offer to check for missing fields or build the review report.
+    after_reasoning:
+        set @variables.confirm_step = ""
     actions:
         scan_duplicates:
             description: "Scan an object for groups of likely duplicate records (Account by Name, Contact by Email)."
@@ -78,12 +110,22 @@ subagent scan_completeness:
 
     reasoning:
         instructions: ->
-            | Immediately invoke the scan_completeness action for the object the user named (pass it through; leave blank to default to Account). Do NOT ask the user any clarifying questions before scanning. When the action returns, present its completenessSummary verbatim — the percentage of records missing each key field and the top offenders. If it failed, report the errorMessage. Then briefly offer to scan duplicates or build the review report.
-        actions:
-            tool_scan_completeness: @actions.scan_completeness
-                with objectName=...
+            run @actions.scan_completeness
+                with objectName="Account"
                 set @variables.completeness_summary = @outputs.completenessSummary
-
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.scan_completeness
+                with objectName="Contact"
+                set @variables.contact_completeness = @outputs.completenessSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            | The scans have just run. Results from Salesforce:
+              Accounts: {!@variables.completeness_summary}
+              Contacts: {!@variables.contact_completeness}
+              Present the result for the object the user asked about (Accounts if they named none), exactly as given. Only Account and Contact can be scanned; say so if they asked for anything else.
+              If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+              Then offer to check for duplicates or build the review report.
+    after_reasoning:
+        set @variables.confirm_step = ""
     actions:
         scan_completeness:
             description: "Scan an object for the percentage of records missing key fields plus top offenders."
@@ -101,15 +143,62 @@ subagent remediate:
 
     reasoning:
         instructions: ->
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
             | Remediate a single data-quality issue by setting one field on one record. This action WRITES to Salesforce.
-              Step 1 — If the user has not yet explicitly confirmed, restate the exact record id, field name, and new value and ask them to confirm; do NOT call the action yet.
-              Step 2 — As soon as the user confirms (e.g. says "yes"), IMMEDIATELY invoke the remediate action with recordId, fieldName, and newValue. Do not claim the change was made unless the action actually returned isSuccess = true; if isSuccess is false, report the errorMessage and say the record was NOT changed.
+              Never claim the change was made unless the action returned isSuccess = true in this reply. If isSuccess is false, give the errorMessage and say the record was NOT changed.
+            if @variables.confirm_step == "remediate":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. One "yes" is enough: call {!@actions.tool_remediate} with the record Id, field name and value you proposed.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "remediate" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save anything in this reply, even if the request looks complete. Restate the exact record Id, field name and new value, and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "remediate"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "remediate"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "remediate"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "remediate"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "remediate"
+                with confirm_step="changed"
             tool_remediate: @actions.remediate
+                available when (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
                 with recordId=...
                 with fieldName=...
                 with newValue=...
+                set @variables.confirm_step = "done"
 
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "remediate":
+            set @variables.confirm_step = "cancelled"
+        # The user has been asked: wait for their answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "remediate"
     actions:
         remediate:
             description: "Set a single field to a new value on a single record. WRITE action — only call after explicit user confirmation."
@@ -128,19 +217,66 @@ subagent report:
 
     reasoning:
         instructions: ->
-            | Immediately invoke the build_review action, passing the stored duplicates_summary and completeness_summary variables (they may be empty — pass them anyway). Do NOT ask the user for a delivery format or any other clarifying question. Present the returned promptResponse verbatim as the data-quality review with its prioritized cleanup recommendations.
-        actions:
-            tool_build_review: @actions.build_review
+            set @variables.review_text = ""
+            run @actions.scan_duplicates
+                with objectName="Account"
+                set @variables.duplicates_summary = @outputs.duplicatesSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.scan_duplicates
+                with objectName="Contact"
+                set @variables.contact_duplicates = @outputs.duplicatesSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.scan_completeness
+                with objectName="Account"
+                set @variables.completeness_summary = @outputs.completenessSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.scan_completeness
+                with objectName="Contact"
+                set @variables.contact_completeness = @outputs.completenessSummary
+                set @variables.fetch_error = @outputs.errorMessage
+            run @actions.build_review
                 with "Input:duplicates"=@variables.duplicates_summary
+                with "Input:contactDuplicates"=@variables.contact_duplicates
                 with "Input:completeness"=@variables.completeness_summary
-
+                with "Input:contactCompleteness"=@variables.contact_completeness
+                set @variables.review_text = @outputs.promptResponse
+            if @variables.review_text != "":
+                | Present this review in full, without adding facts:
+                  {!@variables.review_text}
+            if @variables.review_text == "":
+                | The review could not be generated. Say so, then list only these scan results:
+                  Accounts: {!@variables.duplicates_summary} {!@variables.completeness_summary}
+                  Contacts: {!@variables.contact_duplicates} {!@variables.contact_completeness}
+    after_reasoning:
+        set @variables.confirm_step = ""
     actions:
+        scan_completeness:
+            description: "Scan an object for the percentage of records missing key fields plus top offenders."
+            target: "apex://DQ_CompletenessScan"
+            inputs:
+                objectName: string
+            outputs:
+                completenessSummary: string
+                isSuccess: boolean
+                errorMessage: string
+        scan_duplicates:
+            description: "Scan an object for groups of likely duplicate records (Account by Name, Contact by Email)."
+            target: "apex://DQ_DuplicateScan"
+            inputs:
+                objectName: string
+            outputs:
+                duplicatesSummary: string
+                matchCount: string
+                isSuccess: boolean
+                errorMessage: string
         build_review:
             description: "Generate a data-quality review with prioritized cleanup recommendations from the duplicates and completeness summaries."
             target: "generatePromptResponse://DQ_ReviewSummary"
             inputs:
                 "Input:duplicates": string
                 "Input:completeness": string
+                "Input:contactDuplicates": string
+                "Input:contactCompleteness": string
             outputs:
                 promptResponse: string
 

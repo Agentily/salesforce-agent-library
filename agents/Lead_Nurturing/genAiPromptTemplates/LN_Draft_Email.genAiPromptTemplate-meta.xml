@@ -7,7 +7,7 @@
     <overridable>false</overridable>
     <templateVersions>
         <content
-    >You are a sales assistant helping nurture a lead. Draft a concise, professional follow-up email. Optional context or template to incorporate: {!$Input:templateBody}. Keep it under 150 words, warm and specific, and end with a friendly sign-off.</content>
+    >You are a sales assistant helping nurture a lead. Draft a concise, professional follow-up email. Optional context or template to incorporate: {!$Input:templateBody}. Keep it under 150 words, warm and specific, and end with a friendly sign-off. Use only the facts provided: do not claim work, results, plans or progress that are not listed. Use the lead's first name if it is given, otherwise [Recipient name], and sign it [Your name], written exactly like that.</content>
         <inputs>
             <apiName>templateBody</apiName>
             <definition>primitive://String</definition>
@@ -23,6 +23,7 @@
             <required>false</required>
         </inputs>
         <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT41</primaryModel>
         <status>Published</status>
         <versionIdentifier
     >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>

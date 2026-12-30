@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Admin Assistant Access</label>
+    <description
+  >Lets an administrator run the Admin Assistant actions. It grants no admin permissions: the actions also check that the user already has them.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses><apexClass>AA_RiskyAccess</apexClass><enabled
+    >true</enabled></classAccesses>
+    <classAccesses><apexClass>AA_UnusedFields</apexClass><enabled
+    >true</enabled></classAccesses>
+    <classAccesses><apexClass>AA_UserAccess</apexClass><enabled
+    >true</enabled></classAccesses>
+</PermissionSet>

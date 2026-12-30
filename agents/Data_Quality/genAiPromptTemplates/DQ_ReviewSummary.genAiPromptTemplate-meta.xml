@@ -9,11 +9,17 @@
         <content
     >You are preparing a data-quality review for an internal data steward. Using the duplicate-scan findings and the completeness-scan findings below, write a concise review with these sections: (1) Overall Picture — a one or two sentence health summary; (2) Duplicates — what duplicate groups exist and their impact; (3) Completeness — which key fields are most often missing and where the gaps concentrate; (4) Prioritized Cleanup Recommendations — a numbered list of 3 to 5 concrete next steps ordered by impact, each naming the object/field or duplicate group it addresses. Ground every statement in the data provided; do not invent records or numbers. If a section has no data, say so briefly. Keep it under 250 words.
 
-Duplicate-scan findings:
+Duplicate-scan findings, Accounts:
 {!$Input:duplicates}
 
-Completeness-scan findings:
-{!$Input:completeness}</content>
+Duplicate-scan findings, Contacts:
+{!$Input:contactDuplicates}
+
+Completeness-scan findings, Accounts:
+{!$Input:completeness}
+
+Completeness-scan findings, Contacts:
+{!$Input:contactCompleteness}</content>
         <inputs>
             <apiName>duplicates</apiName>
             <definition>primitive://String</definition>
@@ -28,7 +34,22 @@ Completeness-scan findings:
             <referenceName>Input:completeness</referenceName>
             <required>false</required>
         </inputs>
+        <inputs>
+            <apiName>contactDuplicates</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Contact Duplicates</masterLabel>
+            <referenceName>Input:contactDuplicates</referenceName>
+            <required>false</required>
+        </inputs>
+        <inputs>
+            <apiName>contactCompleteness</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Contact Completeness</masterLabel>
+            <referenceName>Input:contactCompleteness</referenceName>
+            <required>false</required>
+        </inputs>
         <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT41</primaryModel>
         <status>Published</status>
         <versionIdentifier
     >9g1cFqRB0BgbBnmDvJ9I/xv0uDMvJX370AHO8RIxspc=_1</versionIdentifier>

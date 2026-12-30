@@ -35,6 +35,14 @@ public with sharing class RN_SupportHistory {
       Result res = new Result();
       try {
         Id acctId = r.accountId;
+        if (
+          [SELECT COUNT() FROM Account WHERE Id = :acctId WITH USER_MODE] == 0
+        ) {
+          res.isSuccess = false;
+          res.errorMessage = 'Account not found: ' + r.accountId;
+          out.add(res);
+          continue;
+        }
         List<Case> cases = [
           SELECT
             CaseNumber,

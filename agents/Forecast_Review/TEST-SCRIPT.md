@@ -30,14 +30,14 @@ Or use **Setup → Agents → Forecast Review → Simulator**.
 
 ### Happy-path transcript
 
-Run in order in one session — the report reuses the earlier analyses.
+Run in order in one session — the report fetches its own data, so turn 4 also works alone.
 
-| #   | Say this                                          | Exercises (subagent → action)                                       | Expect                                                                                                        |
-| --- | ------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1   | `Snapshot the current pipeline for this quarter.` | `analyze_pipeline → pipeline_snapshot` (apex `FR_PipelineSnapshot`) | Open pipeline grouped by stage: count, total $, weighted $, plus a total line                                 |
-| 2   | `What moved in the pipeline this period?`         | `detect_stage_movement → stage_deltas` (apex `FR_StageDeltas`)      | Stage/amount/close-date movement + won/lost counts; "no recorded movement" if field history is off (graceful) |
-| 3   | `Review rep activity on open deals this quarter.` | `rep_activity_review → rep_activity` (apex `FR_RepActivity`)        | Per-owner rollup (open opps, activity count) + count of inactive deals                                        |
-| 4   | `Build the executive forecast-change report.`     | `build_report → build_exec_report` (**prompt** `FR_ExecReport`)     | Exec report: headline movement, drivers, at-risk deals, recommended manager actions — grounded in turns 1–3   |
+| #   | Say this                                          | Exercises (subagent → action)                                       | Expect                                                                                                              |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1   | `Snapshot the current pipeline for this quarter.` | `analyze_pipeline → pipeline_snapshot` (apex `FR_PipelineSnapshot`) | Open pipeline grouped by stage: count, total $, weighted $, plus a total line                                       |
+| 2   | `What moved in the pipeline this period?`         | `detect_stage_movement → stage_deltas` (apex `FR_StageDeltas`)      | Stage/amount/close-date movement + won/lost counts; "no recorded movement" if field history is off (graceful)       |
+| 3   | `Review rep activity on open deals this quarter.` | `rep_activity_review → rep_activity` (apex `FR_RepActivity`)        | Per-owner rollup (open opps, activity count) + count of inactive deals                                              |
+| 4   | `Build the executive forecast-change report.`     | `build_report → build_exec_report` (**prompt** `FR_ExecReport`)     | Exec report: headline movement, drivers, at-risk deals, recommended manager actions — based on freshly fetched data |
 
 ### Guardrail / edge cases
 
@@ -50,7 +50,7 @@ Run in order in one session — the report reuses the earlier analyses.
 ### Smoke test (fastest green light)
 
 Turns **1 → 4** — an Apex read plus the Flex **prompt template**, confirming the
-report is grounded in the fetched snapshot/deltas/activity (cross-subagent state).
+report is based on the fetched data.
 
 ### Structured suite (optional)
 

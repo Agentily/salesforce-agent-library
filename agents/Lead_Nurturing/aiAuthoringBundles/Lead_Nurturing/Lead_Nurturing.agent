@@ -12,6 +12,27 @@ config:
     description: "Assist with lead nurturing by qualifying leads, scheduling meetings, sending follow-up emails, updating lead status and score, summarizing interactions, and routing to sales"
 
 variables:
+    confirm_step: mutable string = ""
+        description: "Which save or send step is waiting for the user to confirm."
+        visibility: "Internal"
+    status_saved: mutable boolean = False
+        description: "True only when the status was saved in this reply"
+    score_saved: mutable boolean = False
+        description: "True only when the score was saved in this reply"
+    activities: mutable string = ""
+        description: "Recent activities fetched for the lead."
+        visibility: "Internal"
+    calendar_from: mutable string = ""
+        description: "First date to check for free slots, yyyy-MM-dd. Blank means tomorrow."
+        visibility: "Internal"
+    availability: mutable string = ""
+        description: "Free slots fetched from the calendar."
+        visibility: "Internal"
+    record_found: mutable boolean = False
+        description: "True once the chosen record has been fetched."
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
     lead_id: mutable string = ""
         description: "Current Lead record Id used for lookups and updates"
     summary_text: mutable string = ""
@@ -25,11 +46,23 @@ language:
 start_agent agent_router:
     label: "Agent Router"
     description: "Welcome the user and determine the appropriate subagent based on user input"
-    model_config:
-        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+    before_reasoning:
+        # A confirmation is pending: go straight back to the subagent that asked.
+        if @variables.confirm_step == "schedule_meetings":
+            transition to @subagent.schedule_meetings
+        if @variables.confirm_step == "follow_up_emails":
+            transition to @subagent.follow_up_emails
+        if @variables.confirm_step == "update_lead_status":
+            transition to @subagent.update_lead_status
+        if @variables.confirm_step == "route_to_sales":
+            transition to @subagent.route_to_sales
+        # The user moved on instead of confirming: drop the pending confirmation.
+        if @variables.confirm_step == "changed":
+            set @variables.confirm_step = ""
     reasoning:
         instructions: ->
             | Select the best tool to call based on conversation history and user's intent.
+              Hand every request to a subagent straight away. Never propose a change or ask the user to confirm one yourself; the subagent does that.
               Route to:
                 - Qualify leads
                 - Schedule meetings
@@ -41,17 +74,17 @@ start_agent agent_router:
             go_to_off_topic: @utils.transition to @subagent.off_topic
             go_to_ambiguous_question: @utils.transition to @subagent.ambiguous_question
             go_to_qualify_leads: @utils.transition to @subagent.qualify_leads
-                description: "Transition to qualify leads subagent. Also handles looking up or retrieving a Lead's details and current status by Lead Id."
+                description: "Look up a lead's details and current status, or record a qualification note. Not for changing the status or score."
             go_to_schedule_meetings: @utils.transition to @subagent.schedule_meetings
-                description: "Transition to schedule meetings subagent."
+                description: "Find free calendar slots and book a meeting with a lead."
             go_to_follow_up_emails: @utils.transition to @subagent.follow_up_emails
-                description: "Transition to follow-up emails subagent."
+                description: "Draft or send an email to a lead."
             go_to_update_lead_status: @utils.transition to @subagent.update_lead_status
-                description: "Transition to update lead status subagent."
+                description: "Change a lead's status, or add to or subtract from its nurture score."
             go_to_summarize_interactions: @utils.transition to @subagent.summarize_interactions
-                description: "Transition to summarize interactions subagent."
+                description: "Summarize a lead's past activity."
             go_to_route_to_sales: @utils.transition to @subagent.route_to_sales
-                description: "Transition to route to sales subagent."
+                description: "Assign or route a lead to a sales owner or queue, including the follow-up task and owner notification for that handover."
 
 subagent off_topic:
     label: "Off Topic"
@@ -100,17 +133,36 @@ subagent qualify_leads:
     description: "Qualify leads using Salesforce Leads/Activities and capture notes. Also looks up and reports a Lead's details and current status by Lead Id."
     reasoning:
         instructions: ->
-            | If lead_id is not provided, ask the user to supply it before proceeding.
-              Fetch the Lead by lead_id, confirm it's the intended record, capture qualification details, and log notes to Activities.
-              Then offer to update the Lead status or score as a next step.
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.lead_id != "":
+                | Current lead Id: {!@variables.lead_id}. Call {!@actions.tool_lookup_lead} before stating anything about the lead, and use only what it returns.
+                  When the user gives qualification details, call {!@actions.tool_log_activity} to save them, and say they were saved only if it returned an activityId.
+                  Then offer to update the lead's status or score.
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
         actions:
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                with lead_id=...
+                with activities=""
+                with summary_text=""
             tool_lookup_lead: @actions.lookup_lead
-                with leadId=...
+                available when @variables.lead_id != ""
+                with leadId=@variables.lead_id
             tool_log_activity: @actions.log_activity
-                with leadId=...
+                available when @variables.lead_id != ""
+                with leadId=@variables.lead_id
                 with subject="Lead Qualification Notes"
                 with comments=...
-
+                set @variables.activities = ""
+    after_reasoning:
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.lead_id = ""
+        set @variables.activities = ""
+        set @variables.summary_text = ""
     actions:
         lookup_lead:
             description: "Look up a Lead by Id"
@@ -136,16 +188,91 @@ subagent schedule_meetings:
     description: "Find free slots on the user's Salesforce calendar and book a meeting with the Lead"
     reasoning:
         instructions: ->
-            | Call check_calendar and offer only the slots it returns. Once the user picks one, repeat the date, time and lead, and ask them to confirm.
-              Only after they confirm, call book_meeting with the exact value shown in square brackets for that slot.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.availability == "":
+                run @actions.check_calendar
+                    with fromDate=@variables.calendar_from
+                    set @variables.availability = @outputs.availability
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            | Free slots fetched from the user's calendar:
+              {!@variables.availability}
+              Offer only these slots. If the user wants other dates, call {!@actions.set_start_date} before replying. If the list is blank, say the calendar could not be read ({!@variables.fetch_error}).
+              Once the user picks a slot, repeat the date, time and lead, and ask them to confirm.
+              Only after they confirm, call {!@actions.tool_book_meeting} with the exact value shown in square brackets for that slot.
               Report the meeting as booked only if isSuccess is true. Booking adds a calendar event; it does not email an invitation, so offer to draft an email to the lead.
+            if @variables.confirm_step == "schedule_meetings":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Call {!@actions.tool_book_meeting}.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "schedule_meetings" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
-            tool_check_calendar: @actions.check_calendar
-                with fromDate=...
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "schedule_meetings"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "schedule_meetings"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "schedule_meetings"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "schedule_meetings"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "schedule_meetings"
+                with confirm_step="changed"
+                with lead_id=""
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "schedule_meetings"
+                with lead_id=...
+                with activities=""
+                with summary_text=""
+                with confirm_step=""
+            set_start_date: @utils.setVariables
+                description: "Look for free slots from a different date, or check the calendar again"
+                available when @variables.confirm_step == "" or @variables.confirm_step == "schedule_meetings"
+                with calendar_from=...
+                with availability=""
+                with confirm_step=""
             tool_book_meeting: @actions.book_meeting
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with startTime=...
-
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "schedule_meetings":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.activities = ""
+        set @variables.summary_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.lead_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "schedule_meetings"
     actions:
         check_calendar:
             description: "Find free 30-minute weekday slots on the user's Salesforce calendar."
@@ -176,19 +303,98 @@ subagent follow_up_emails:
     description: "Draft, send and log follow-up emails to the Lead"
     reasoning:
         instructions: ->
-            | Draft a follow-up email. Pass the lead's name, company and any details the user gave as templateBody so the draft is specific.
-              Show the full subject and body, and ask the user to approve them. Only after approval, call send_email with exactly the approved text.
-              Sending also logs the email on the Lead. Report it as sent only if isSuccess is true; otherwise give the errorMessage.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.lead_id != "":
+                | Current lead Id: {!@variables.lead_id}. If the user wants a new email, call {!@actions.tool_draft_email} with the lead's name, company and any details the user gave as templateBody. If you do not know the name, call {!@actions.tool_lookup_lead} first.
+                  Show the full subject and body, and ask the user to approve them. If the text still has a placeholder in square brackets, such as [Your name], ask for that detail first and never send it unfilled. Only after approval, call {!@actions.tool_send_email} with exactly the approved text.
+                  Sending also logs the email on the lead. Report it as sent only if isSuccess is true; otherwise give the errorMessage.
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
+            if @variables.confirm_step == "follow_up_emails":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Call {!@actions.tool_send_email} with exactly the subject and body last shown (do not draft a new one).
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "follow_up_emails" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "follow_up_emails"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "follow_up_emails"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "follow_up_emails"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "follow_up_emails"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "follow_up_emails"
+                with confirm_step="changed"
+                with lead_id=""
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "follow_up_emails"
+                with lead_id=...
+                with activities=""
+                with summary_text=""
+                with confirm_step=""
+            tool_lookup_lead: @actions.lookup_lead
+                available when @variables.lead_id != ""
+                with leadId=@variables.lead_id
             tool_draft_email: @actions.draft_email
-                with "Input:leadId"=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "" or @variables.confirm_step == "follow_up_emails")
+                with "Input:leadId"=@variables.lead_id
                 with "Input:templateBody"=...
+                set @variables.confirm_step = ""
             tool_send_email: @actions.send_email
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with subject=...
                 with body=...
-
+                set @variables.activities = ""
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "follow_up_emails":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.activities = ""
+        set @variables.summary_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.lead_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "follow_up_emails"
     actions:
+        lookup_lead:
+            description: "Look up a Lead by Id"
+            target: "apex://LN_LookupLead"
+            inputs:
+                leadId: string
+            outputs:
+                leadRecord: object
+                    complex_data_type_name: "lightning__recordInfoType"
         draft_email:
             description: "Draft a follow-up email from the supplied context"
             target: "generatePromptResponse://LN_Draft_Email"
@@ -214,20 +420,96 @@ subagent update_lead_status:
     description: "Update lead status and nurture score"
     reasoning:
         instructions: ->
-            | Update the Lead status, the nurture score, or both, as the user asks. Repeat the change and ask for confirmation before saving.
-              For a score change, pass the amount to add (negative to subtract). Report only what the actions return, and log the change with log_change.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.lead_id != "":
+                | Current lead Id: {!@variables.lead_id}. Update the lead's status, nurture score, or both, as the user asks. Repeat the change and ask for confirmation before saving.
+                  Once they confirm, make every change they asked for: {!@actions.tool_update_lead_fields} for the status and {!@actions.tool_recalc_score} for the score (the amount to add, negative to subtract).
+                  Then log only the changes whose action returned isSuccess true with {!@actions.tool_log_change}. Give the errorMessage of any that failed, and never log those.
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
+            if @variables.confirm_step == "update_lead_status":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Make every update they agreed to, using {!@actions.tool_update_lead_fields} and {!@actions.tool_recalc_score}, then {!@actions.tool_log_change}.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "update_lead_status" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "update_lead_status"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "update_lead_status"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "update_lead_status"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "update_lead_status"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "update_lead_status"
+                with confirm_step="changed"
+                with lead_id=""
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "update_lead_status"
+                with lead_id=...
+                with activities=""
+                with summary_text=""
+                with confirm_step=""
             tool_update_lead_fields: @actions.update_lead_fields
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with status=...
+                set @variables.status_saved = @outputs.isSuccess
+                set @variables.confirm_step = "done"
             tool_recalc_score: @actions.recalc_score
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with scoreDelta=...
+                set @variables.score_saved = @outputs.isSuccess
+                set @variables.confirm_step = "done"
+            # Only a change that was really saved can be logged.
             tool_log_change: @actions.log_change
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.status_saved == True or @variables.score_saved == True)
+                with leadId=@variables.lead_id
                 with subject="Lead status or score updated"
                 with comments=...
-
+                set @variables.activities = ""
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        set @variables.status_saved = False
+        set @variables.score_saved = False
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "update_lead_status":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.activities = ""
+        set @variables.summary_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.lead_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "update_lead_status"
     actions:
         update_lead_fields:
             description: "Update the Lead Status after the user confirms"
@@ -269,17 +551,51 @@ subagent summarize_interactions:
     description: "Summarize recent interactions for the lead"
     reasoning:
         instructions: ->
-            | Retrieve recent Activities, generate a concise summary, store it in summary_text, and save it as an Activity note.
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.lead_id != "" and @variables.activities == "":
+                run @actions.fetch_activities
+                    with leadId=@variables.lead_id
+                    set @variables.activities = @outputs.activities
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.activities != "" and @variables.summary_text == "" and @variables.record_found == True:
+                run @actions.generate_summary
+                    with "Input:activities"=@variables.activities
+                    set @variables.summary_text = @outputs.promptResponse
+            if @variables.lead_id != "" and @variables.summary_text != "" and @variables.record_found == True:
+                | Present this summary, without adding facts, and offer to save it on the lead with {!@actions.tool_save_note}:
+                  {!@variables.summary_text}
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
+            if @variables.lead_id != "" and @variables.summary_text == "" and @variables.record_found == True:
+                | No summary could be generated. Say so, then list only these fetched activities. If there are none, say none were found:
+                  {!@variables.activities}
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
+            if @variables.lead_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for lead {!@variables.lead_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_lead} with it before replying.
         actions:
-            tool_fetch_activities: @actions.fetch_activities
-                with leadId=...
-            tool_generate_summary: @actions.generate_summary
-                with "Input:activities"=...
-                set @variables.summary_text = @outputs.promptResponse
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                with lead_id=...
+                with record_found=False
+                with activities=""
+                with summary_text=""
             tool_save_note: @actions.save_note
-                with leadId=...
+                available when @variables.summary_text != ""
+                with leadId=@variables.lead_id
                 with summary=@variables.summary_text
-
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        set @variables.confirm_step = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.lead_id = ""
+        set @variables.activities = ""
+        set @variables.summary_text = ""
     actions:
         fetch_activities:
             description: "Retrieve recent Activities for the Lead"
@@ -288,6 +604,8 @@ subagent summarize_interactions:
                 leadId: string
             outputs:
                 activities: string
+                isSuccess: boolean
+                errorMessage: string
 
         generate_summary:
             description: "Generate a concise summary of interactions"
@@ -311,19 +629,89 @@ subagent route_to_sales:
     description: "Route qualified leads to sales"
     reasoning:
         instructions: ->
-            | Ask which user or queue should own the lead; never guess an owner Id. Repeat the lead and new owner and ask for confirmation. After confirmation, reassign the lead, create a follow-up task, and email the new owner. Report each step only as its action returned it.
+            if @variables.confirm_step == "changed":
+                transition to @subagent.agent_router
+            if @variables.lead_id == "":
+                | You have no lead data yet, not even for a lead discussed earlier.
+                  Call {!@actions.set_lead} now, before replying, with the lead Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no lead Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.lead_id != "":
+                | Current lead Id: {!@variables.lead_id}. Ask for the user or queue Id that should own the lead; never guess one. Repeat the lead and new owner and ask for confirmation.
+                  Once they confirm, call {!@actions.tool_assign_owner}. Only if it succeeds, call {!@actions.tool_create_task} and {!@actions.tool_notify_sales}. Report each step only as its action returned it.
+                  This data is for lead {!@variables.lead_id}. If the user means a different one, call {!@actions.set_lead} with that Id before replying.
+            if @variables.confirm_step == "route_to_sales":
+                | Your last reply asked the user something. Always call exactly one of these now, before replying, even for a plain no:
+                  - It clearly agrees to what you proposed (yes, confirm, go ahead): call {!@actions.confirm_request}.
+                  - It says no and nothing else: call {!@actions.cancel_request}.
+                  - It asks a question or for anything else: call {!@actions.switch_request}.
+                  - It changes a detail (for example "make it X instead") or answers your question: call {!@actions.change_details}.
+                  - It is unclear (for example "maybe"): call {!@actions.ask_again}.
+                  Nothing has been saved or sent yet, so never say it has been or will be.
+            if @variables.confirm_step == "confirmed":
+                | The user has confirmed. Do not ask again. Call {!@actions.tool_assign_owner}, then {!@actions.tool_create_task} and {!@actions.tool_notify_sales}.
+                  Never say something is done unless its action returned success in this reply.
+            if @variables.confirm_step == "cancelled":
+                | The user declined. Say that nothing was saved or sent, and ask what they would like to do next.
+            if @variables.confirm_step != "route_to_sales" and @variables.confirm_step != "done" and @variables.confirm_step != "cancelled" and @variables.confirm_step != "confirmed":
+                | Do not save or send anything in this reply, even if the request looks complete. Show exactly what would be saved or sent and ask the user to confirm. Never say it has been done.
         actions:
+            confirm_request: @utils.setVariables
+                description: "The user's latest message clearly agrees to exactly what you proposed. Never use it for a question or a new request."
+                available when @variables.confirm_step == "route_to_sales"
+                with confirm_step="confirmed"
+            cancel_request: @utils.setVariables
+                description: "The user declined what you proposed and asked for nothing else."
+                available when @variables.confirm_step == "route_to_sales"
+                with confirm_step="cancelled"
+            change_details: @utils.setVariables
+                description: "The user changes a detail of what you proposed, or gives a detail you asked for. Saves nothing. Then show the new details and ask again."
+                available when @variables.confirm_step == "route_to_sales"
+                with confirm_step=""
+            ask_again: @utils.setVariables
+                description: "The user's answer is unclear: not a yes, a no, a change or a new request. Then show the details and ask again."
+                available when @variables.confirm_step == "route_to_sales"
+                with confirm_step=""
+            switch_request: @utils.setVariables
+                description: "Use only when the user's latest message is a different request (for example to look something up, or about another record), not an answer to what you asked and not a change to it."
+                available when @variables.confirm_step == "route_to_sales"
+                with confirm_step="changed"
+                with lead_id=""
+            set_lead: @utils.setVariables
+                description: "Choose the lead to work on and fetch its current data. Needed again for each new request."
+                available when @variables.confirm_step == "" or @variables.confirm_step == "route_to_sales"
+                with lead_id=...
+                with activities=""
+                with summary_text=""
+                with confirm_step=""
             tool_assign_owner: @actions.assign_owner
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with ownerId=...
+                set @variables.confirm_step = "done"
             tool_create_task: @actions.create_task
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with subject="New Qualified Lead"
                 with dueDate=...
+                set @variables.confirm_step = "done"
             tool_notify_sales: @actions.notify_sales
-                with leadId=...
+                available when @variables.lead_id != "" and (@variables.confirm_step == "confirmed" or @variables.confirm_step == "done")
+                with leadId=@variables.lead_id
                 with message=...
-
+                set @variables.confirm_step = "done"
+    after_reasoning:
+        # The model answered without choosing an action: close the question, so a later message cannot count as a yes.
+        if @variables.confirm_step == "route_to_sales":
+            set @variables.confirm_step = "cancelled"
+        # Forget the fetched data after each reply, so it can never be shown for another record.
+        set @variables.activities = ""
+        set @variables.summary_text = ""
+        # Saved or declined: forget the record too. Otherwise keep it and wait for the user's answer.
+        if @variables.confirm_step == "done" or @variables.confirm_step == "cancelled":
+            set @variables.lead_id = ""
+            set @variables.confirm_step = ""
+        else:
+            set @variables.confirm_step = "route_to_sales"
     actions:
         assign_owner:
             description: "Assign Lead to the appropriate owner or queue"

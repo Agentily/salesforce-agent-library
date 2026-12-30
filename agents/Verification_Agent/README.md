@@ -28,6 +28,12 @@ customer-service subagent. Includes lockout handling after repeated failures.
 - **Email deliverability** enabled (the OTP flow sends email).
 - Linked context variables assume **MessagingSession / MessagingEndUser**
   objects (Messaging for In-App and Web).
+- **Verified sender** — the code email is sent by the org's **Default Workflow
+  User** (Setup → Process Automation Settings). That user must have a verified
+  email address, or no code is sent and the agent says so.
+- **Contact access** — the agent user must be able to see and edit the Contact.
+  A Contact with no Account is visible only to its owner by default. Triggers on
+  Contact also run as the agent user, so they must work with its access.
 
 ## Deploy
 

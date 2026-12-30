@@ -12,6 +12,14 @@ config:
     description: "Internal executive assistant that assembles a pre-meeting briefing for a customer Account: account context, commercial/revenue picture, recent service cases, and a synthesized executive briefing with talking points and risks."
 
 variables:
+    briefing: mutable string = ""
+        description: "Generated briefing."
+        visibility: "Internal"
+    record_found: mutable boolean = False
+        description: "True once the chosen record has been fetched."
+    fetch_error: mutable string = ""
+        description: "Why the last data fetch failed, if it did."
+        visibility: "Internal"
     account_id: mutable string = ""
         description: "The target Account Id. Required before any data step; echoed back and captured by gather_account_context."
     account_summary: mutable string = ""
@@ -57,14 +65,44 @@ subagent gather_account_context:
 
     reasoning:
         instructions: ->
-            | If the Account Id is not known, ask the user to supply it before proceeding.
-              Fetch the account context with gather_context, then give the executive a clear overview of the account and offer next steps (revenue summary, recent cases, or a full briefing).
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.account_summary == "":
+                run @actions.gather_context
+                    with accountId=@variables.account_id
+                    set @variables.account_summary = @outputs.accountSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this account:
+                  {!@variables.account_summary}
+                  Give a clear overview of the account and offer a revenue summary, recent cases or a full briefing. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_gather_context: @actions.gather_context
-                with accountId=...
-                set @variables.account_id = @outputs.accountId
-                set @variables.account_summary = @outputs.accountSummary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with account_summary=""
+                with revenue_summary=""
+                with cases_summary=""
+                with briefing=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.account_summary = ""
+        set @variables.revenue_summary = ""
+        set @variables.cases_summary = ""
+        set @variables.briefing = ""
     actions:
         gather_context:
             description: "Read the Account plus its primary contacts and recent activity and return a compact account overview."
@@ -83,13 +121,44 @@ subagent revenue_summary:
 
     reasoning:
         instructions: ->
-            | Summarize the commercial/revenue picture for the Account. If the Account Id is unknown, ask the user for it first.
-              Use summarize_revenue and present open pipeline (count and value), won-this-year, lost count, and the largest open opportunities.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.revenue_summary == "":
+                run @actions.summarize_revenue
+                    with accountId=@variables.account_id
+                    set @variables.revenue_summary = @outputs.revenueSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this account:
+                  {!@variables.revenue_summary}
+                  Present the open pipeline (count and value), won this year, lost count and the largest open opportunities. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_summarize_revenue: @actions.summarize_revenue
-                with accountId=...
-                set @variables.revenue_summary = @outputs.revenueSummary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with account_summary=""
+                with revenue_summary=""
+                with cases_summary=""
+                with briefing=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.account_summary = ""
+        set @variables.revenue_summary = ""
+        set @variables.cases_summary = ""
+        set @variables.briefing = ""
     actions:
         summarize_revenue:
             description: "Roll up the Account's Opportunities into a commercial summary."
@@ -107,13 +176,44 @@ subagent recent_cases:
 
     reasoning:
         instructions: ->
-            | Review the recent service cases for the Account. If the Account Id is unknown, ask the user for it first.
-              Use review_cases and present the recent cases (subject, status, priority), the open count, and the escalated count.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.cases_summary == "":
+                run @actions.review_cases
+                    with accountId=@variables.account_id
+                    set @variables.cases_summary = @outputs.casesSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.record_found == True:
+                | Fetched from Salesforce for this account:
+                  {!@variables.cases_summary}
+                  Present the recent cases (subject, status, priority), the open count and the escalated count. Use only this data.
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_review_cases: @actions.review_cases
-                with accountId=...
-                set @variables.cases_summary = @outputs.casesSummary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with account_summary=""
+                with revenue_summary=""
+                with cases_summary=""
+                with briefing=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.account_summary = ""
+        set @variables.revenue_summary = ""
+        set @variables.cases_summary = ""
+        set @variables.briefing = ""
     actions:
         review_cases:
             description: "Read the Account's recent Cases and return a compact service-health summary."
@@ -131,24 +231,65 @@ subagent build_briefing:
 
     reasoning:
         instructions: ->
-            | Build an executive pre-meeting briefing. Ask for the account only if it is unknown. Fetch any missing account context, revenue summary and recent cases yourself, and fetch all three again if the user switches account. Then generate the briefing and present it: account overview, commercial picture, service health, talking points and risks.
+            if @variables.account_id == "":
+                | You have no account data yet, not even for an account discussed earlier.
+                  Call {!@actions.set_account} now, before replying, with the account Id from the user's latest message. If it has none, use the Id most recently discussed in this conversation.
+                  Only if no account Id appears anywhere, ask for it. Never show example data or repeat earlier data as if it were new.
+            if @variables.account_id != "" and @variables.account_summary == "":
+                run @actions.gather_context
+                    with accountId=@variables.account_id
+                    set @variables.account_summary = @outputs.accountSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+                    set @variables.record_found = @outputs.isSuccess
+            if @variables.account_id != "" and @variables.revenue_summary == "" and @variables.record_found == True:
+                run @actions.summarize_revenue
+                    with accountId=@variables.account_id
+                    set @variables.revenue_summary = @outputs.revenueSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.account_id != "" and @variables.cases_summary == "" and @variables.record_found == True:
+                run @actions.review_cases
+                    with accountId=@variables.account_id
+                    set @variables.cases_summary = @outputs.casesSummary
+                    set @variables.fetch_error = @outputs.errorMessage
+            if @variables.account_summary != "" and @variables.briefing == "" and @variables.record_found == True:
+                run @actions.generate_briefing
+                    with "Input:account"=@variables.account_summary
+                    with "Input:revenue"=@variables.revenue_summary
+                    with "Input:cases"=@variables.cases_summary
+                    set @variables.briefing = @outputs.promptResponse
+            if @variables.account_id != "" and @variables.briefing != "" and @variables.record_found == True:
+                | Present this briefing in full, without adding facts:
+                  {!@variables.briefing}
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.briefing == "" and @variables.record_found == True:
+                | The briefing could not be generated. Say so, then list only these fetched facts:
+                  {!@variables.account_summary}
+                  {!@variables.revenue_summary}
+                  {!@variables.cases_summary}
+                  If a result above is blank, say it could not be fetched ({!@variables.fetch_error}). Never fill the gap with examples or guesses.
+                  This data is for account {!@variables.account_id}. If the user means a different one, call {!@actions.set_account} with that Id before replying.
+            if @variables.account_id != "" and @variables.record_found == False:
+                | Nothing could be fetched for account {!@variables.account_id}: {!@variables.fetch_error}
+                  Say so and ask the user to check the Id. Do not write a summary, draft or plan, and do not use data from earlier replies.
+                  If the user gives another Id, call {!@actions.set_account} with it before replying.
         actions:
-            tool_gather_context: @actions.gather_context
-                with accountId=...
-                set @variables.account_id = @outputs.accountId
-                set @variables.account_summary = @outputs.accountSummary
-            tool_summarize_revenue: @actions.summarize_revenue
-                with accountId=...
-                set @variables.revenue_summary = @outputs.revenueSummary
-            tool_review_cases: @actions.review_cases
-                with accountId=...
-                set @variables.cases_summary = @outputs.casesSummary
-            tool_generate_briefing: @actions.generate_briefing
-                available when @variables.account_summary != ""
-                with "Input:account"=@variables.account_summary
-                with "Input:revenue"=@variables.revenue_summary
-                with "Input:cases"=@variables.cases_summary
-
+            set_account: @utils.setVariables
+                description: "Choose the account to work on and fetch its current data. Needed again for each new request."
+                with account_id=...
+                with record_found=False
+                with account_summary=""
+                with revenue_summary=""
+                with cases_summary=""
+                with briefing=""
+    after_reasoning:
+        set @variables.record_found = False
+        set @variables.fetch_error = ""
+        # Forget the record after each reply, so its data can never be shown for another one.
+        set @variables.account_id = ""
+        set @variables.account_summary = ""
+        set @variables.revenue_summary = ""
+        set @variables.cases_summary = ""
+        set @variables.briefing = ""
     actions:
         gather_context:
             description: "Read the Account plus its primary contacts and recent activity and return a compact account overview."

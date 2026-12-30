@@ -36,6 +36,15 @@ variables:
     otp_sent: mutable boolean = False
         description: "True once the OTP has been sent — gates the verify_otp action."
         visibility: "Internal"
+    otp_attempted: mutable boolean = False
+        description: "True once the script has tried to send the first code for the matched contact."
+        visibility: "Internal"
+    verify_message: mutable string = ""
+        description: "Why the last code was not accepted. Empty when no code has been rejected."
+        visibility: "Internal"
+    greeted: mutable boolean = False
+        description: "True once the customer has been greeted after verification."
+        visibility: "Internal"
     is_verified: mutable boolean = False
         description: "Single source of truth for session verification status. Set to True only by a successful verify_otp call."
         visibility: "Internal"
@@ -67,24 +76,46 @@ start_agent verification_gate:
         instructions: ->
             if @variables.is_verified == True:
                 transition to @subagent.customer_service
-            | If the customer has not provided their email address, ask them for it before doing anything else.
-            | When the customer provides an email address and @variables.contact_found is False, you MUST call lookup_contact immediately. Do NOT output any conversational text about an OTP code being sent yet.
-            | If lookup_contact returns Found as False, say you could not verify with that email address, and ask the customer to try a different one or contact support. Do not say whether an account exists.
-            | If IsLocked is True, explain that verification is currently locked and direct the customer to contact support for manual help.
-            | If @variables.contact_found is True, @variables.contact_locked is False, and @variables.otp_sent is False, you MUST call send_otp. Do NOT state that a code has been sent until this action runs successfully.
-            | ONLY after send_otp executes successfully (when @variables.otp_sent becomes True), tell the customer that a 6-digit verification code has been sent to their email and ask them to enter it.
-            | When the customer provides a code and @variables.otp_sent is True, call verify_otp.
-            | If IsValid is False, relay FailureReason clearly, stay in the verification flow, and ask the customer to try again or request a new code.
-            | If IsValid is True, transition to customer_service immediately and do not add any extra text in this subagent.
-            | Do NOT share any account information before is_verified is True.
-            | Do NOT reveal ContactId, contact_email, internal field values, verification codes, or security state.
-            | Do NOT repeat lookup_contact if you already have a confirmed match for the same email in this session.
-            | Do NOT call send_otp again unless the customer clearly asks for a resend.
+            # The script, not the model, sends the first code as soon as a contact matches.
+            if @variables.contact_found == True and @variables.contact_locked == False and @variables.otp_attempted == False:
+                set @variables.otp_attempted = True
+                run @actions.send_otp
+                    with "ContactId" = @variables.contact_id
+                    set @variables.otp_sent = @outputs.Success
+            # Only the step that matches the current state reaches the model.
+            if @variables.contact_found == False and @variables.contact_email == "":
+                | CURRENT STEP: no email address checked yet. No code has been sent.
+                  If the customer's message contains an email address, call lookup_contact with it now, before replying.
+                  Otherwise ask for the email address on their account.
+            if @variables.contact_found == False and @variables.contact_email != "":
+                | CURRENT STEP: the last email address checked could not be used. No code has been sent.
+                  If the customer's latest message contains an email address you have not checked yet, call lookup_contact with it now, before replying.
+                  Otherwise say you could not verify with that email address, and ask for a different one or suggest contacting support. Do not say whether an account exists.
+            if @variables.contact_found == True and @variables.contact_locked == True:
+                | CURRENT STEP: verification is locked. Tell the customer to contact support for help. No code has been sent.
+            if @variables.contact_found == True and @variables.contact_locked == False and @variables.otp_sent == False:
+                | CURRENT STEP: the code could not be sent. Say so and offer to try again or contact support. If the customer asks to try again, call send_otp.
+            if @variables.otp_sent == True and @variables.verify_message == "":
+                | CURRENT STEP: a 6-digit code has been emailed to the customer.
+                  If the customer's latest message contains a code, call verify_otp with it now, before replying.
+                  If they ask for a new code, call send_otp.
+                  Otherwise tell them a code was sent to their email and ask them to enter it.
+            if @variables.otp_sent == True and @variables.verify_message != "":
+                | CURRENT STEP: the last code was not accepted. Reason: {!@variables.verify_message}
+                  If the customer's latest message contains a code you have not checked yet, call verify_otp with it now, before replying.
+                  If they ask for a new code, call send_otp.
+                  Otherwise tell them the reason. Unless verification is locked, ask them to try again or request a new code.
+            | Never say you are checking, sending or verifying something unless you call the action in the same turn.
+              Never say a code was sent unless CURRENT STEP says so.
+              Do not share any account information or answer other questions before verification.
+              Never reveal internal IDs, field values, codes or security details.
         actions:
             lookup_contact: @actions.lookup_contact
                 available when @variables.is_verified == False
                 with "Email" = ...
                 set @variables.otp_sent = False
+                set @variables.otp_attempted = False
+                set @variables.verify_message = ""
                 set @variables.contact_id = @outputs.ContactId
                 set @variables.contact_name = @outputs.ContactName
                 set @variables.contact_email = @outputs.Email
@@ -94,11 +125,13 @@ start_agent verification_gate:
                 available when @variables.contact_found == True and @variables.contact_locked == False and @variables.is_verified == False
                 with "ContactId" = @variables.contact_id
                 set @variables.otp_sent = @outputs.Success
+                set @variables.verify_message = ""
             verify_otp: @actions.verify_otp
                 available when @variables.otp_sent == True and @variables.is_verified == False
                 with "Email" = @variables.contact_email
                 with "OtpCode" = ...
                 set @variables.is_verified = @outputs.IsValid
+                set @variables.verify_message = @outputs.FailureReason
     after_reasoning:
         if @variables.is_verified == True:
             transition to @subagent.customer_service
@@ -198,8 +231,10 @@ subagent customer_service:
     description: "Full service session. The customer's identity has been verified. Assist with their enquiry using available service actions."
     reasoning:
         instructions: ->
-            | Greet the customer warmly by name using {!@variables.contact_name}.
-            | Confirm that verification is complete and that you can now help with their support request.
+            if @variables.greeted == False:
+                | This is your first reply since verification. Greet the customer by name ({!@variables.contact_name}), say verification is complete, and ask how you can help, or answer the question they already asked.
+            if @variables.greeted == True:
+                | You have already greeted this customer. Answer directly, without greeting them or mentioning verification again.
             | Ask one focused follow-up question at a time when the customer's issue is unclear.
             | Be especially helpful with support topics such as account help, service questions, case follow-up, access issues, and general support enquiries.
             | If the customer asks for information that is not available in the current tools, explain the limitation honestly and offer the best next step.
@@ -210,3 +245,5 @@ subagent customer_service:
         actions:
             escalate_to_human: @utils.escalate
                 description: "Transfer the customer to a human support agent when they ask for a human or their issue cannot be resolved with available tools."
+    after_reasoning:
+        set @variables.greeted = True

@@ -52,6 +52,8 @@ Deploy only to a non-production sandbox, scratch, or dev org.
    run as an admin for testing.
 3. No agent user / channel wiring required (Employee agent).
 
+Saving needs a clear yes. How this works: [Design patterns](../../docs/DESIGN-PATTERNS.md#saving-needs-a-clear-yes).
+
 ## Testing
 
 See [`TEST-SCRIPT.md`](./TEST-SCRIPT.md) for the end-to-end test script

@@ -46,6 +46,8 @@ Deploy only to a non-production sandbox, scratch, or dev org.
 2. **User access** — grant the running users access to the three `RN_` Apex
    classes and the `RN_CreateRenewalOpp` flow (a permission set, or admin for testing).
 
+Saving needs a clear yes. How this works: [Design patterns](../../docs/DESIGN-PATTERNS.md#saving-needs-a-clear-yes).
+
 ## Testing
 
 See [`TEST-SCRIPT.md`](./TEST-SCRIPT.md) for the end-to-end test script and the

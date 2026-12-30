@@ -16,8 +16,8 @@ over standard Opportunity data — no writes.
   to specific stage slips, pushed close dates, new/lost deals.
 - **Read-only** — no records created or updated (a manager review tool).
 - **Guardrails:** `off_topic`, `ambiguous_question`.
-- **State persists:** the snapshot and deltas are stored so the report prompt
-  reuses them.
+- **Fresh data each time:** the script fetches what each step needs and clears
+  it after the reply. Without a stated period it uses "this quarter".
 
 ## Subagent Map
 
@@ -63,14 +63,12 @@ Pipeline: `analyze_pipeline` → `detect_stage_movement` (+ optional
 
 ## Gating Logic
 
-- `build_exec_report` expects `pipeline_snapshot` + `stage_deltas` populated;
-  if empty, the subagent runs the analyses first (or asks). No writes → no
-  destructive gating needed.
+- `build_report` runs the three analyses itself before the prompt. There are no
+  writes, so no confirmation is needed.
 
 ## Architecture Pattern
 
-Hub-and-spoke → 3 read subagents + 1 report subagent + 2 guardrails; shared
-state feeds the report prompt.
+Hub-and-spoke → 3 read subagents + 1 report subagent + 2 guardrails.
 
 ## Agent Configuration
 

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description
+    >Invokes the OtpGenerator Apex class to produce a random 6-digit code. The output is stored in varOtpCode for use in the Contact update and email body.</description>
+        <name>Generate_OTP_Code</name>
+        <label>Generate OTP Code</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>OtpGenerator</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_Contact_With_OTP</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>OtpGenerator</nameSegment>
+        <offset>0</offset>
+        <outputParameters>
+            <assignToReference>varOtpCode</assignToReference>
+            <name>otpCode</name>
+        </outputParameters>
+    </actionCalls>
+    <actionCalls>
+        <description
+    >Sends a plain-text verification email to the contact&apos;s registered email address. The body contains the OTP code and a 10-minute validity notice. Uses the emailSimple core action — no template required.</description>
+        <name>Send_Verification_Email</name>
+        <label>Send Verification Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Set_Success_True</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Set_Email_Error</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>varContact.Email</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>DefaultWorkflowUser</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Your verification code</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>templateEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description
+    >Returns a locked message. Success remains false.</description>
+        <name>Set_Locked_Error</name>
+        <label>Set Locked Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ErrorMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue
+        >Verification is locked. Please contact support.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Captures the platform fault message when the Contact record update fails. Success remains false.</description>
+        <name>Set_DML_Error</name>
+        <label>Set DML Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ErrorMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Captures the platform fault message when the email send fails. Success remains false.</description>
+        <name>Set_Email_Error</name>
+        <label>Set Email Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ErrorMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <description
+    >Sets Success = true after both the Contact update and the email send have completed without fault.</description>
+        <name>Set_Success_True</name>
+        <label>Set Success True</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Success</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description
+    >Refuses to issue a new code while the contact is locked. Requesting a code never clears the lock or the failed-attempt count.</description>
+        <name>Check_Locked</name>
+        <label>Check Locked</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Generate_OTP_Code</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Locked</defaultConnectorLabel>
+        <rules>
+            <name>Locked</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >varContact.Verification_Locked__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Locked_Error</targetReference>
+            </connector>
+            <label>Locked</label>
+        </rules>
+    </decisions>
+    <description
+  >Generates a 6-digit OTP, writes it to the Contact record with a 10-minute expiry, and sends a verification email to the contact&apos;s registered email address. Called by the Contact Verification Agent after a contact is confirmed to exist and is not locked.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description
+    >Calculates the OTP expiry as current date/time plus 10 minutes (10/1440 of a day).</description>
+        <name>formulaExpiry</name>
+        <dataType>DateTime</dataType>
+        <expression>{!$Flow.CurrentDateTime} + (10 / 1440)</expression>
+    </formulas>
+    <interviewLabel
+  >Send Verification OTP {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Send Verification OTP</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description
+    >Retrieves the Contact&apos;s email address and first name by ID so they can be used in the verification email. Only the fields required for sending are queried.</description>
+        <name>Get_Contact_Details</name>
+        <label>Get Contact Details</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Locked</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>ContactId</elementReference>
+            </value>
+        </filters>
+        <object>Contact</object>
+        <outputReference>varContact</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Verification_Locked__c</queriedFields>
+        <queriedFields>FirstName</queriedFields>
+        <queriedFields>Email</queriedFields>
+    </recordLookups>
+    <recordUpdates>
+        <description
+    >Writes the generated OTP code, expiry timestamp, and resets the attempt counter and lock flag on the Contact record. The Update Records commit must succeed before the email is sent so that the email template merge field resolves correctly.</description>
+        <name>Update_Contact_With_OTP</name>
+        <label>Update Contact With OTP</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Verification_Email</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Set_DML_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>ContactId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Verification_Code__c</field>
+            <value>
+                <elementReference>varOtpCode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Verification_Expiry__c</field>
+            <value>
+                <elementReference>formulaExpiry</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Contact_Details</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <description
+    >Plain-text body for the verification email. Embeds the contact first name and the generated 6-digit OTP code. Rendered as plain text so no HTML escaping is applied.</description>
+        <name>templateEmailBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!varContact.FirstName},
+
+Your verification code is: {!varOtpCode}
+
+This code is valid for 10 minutes. Do not share it with anyone.
+
+If you did not request this code, please ignore this email.</text>
+    </textTemplates>
+    <variables>
+        <description
+    >Salesforce ID of the Contact to send the OTP to. Supplied by the agent from the Lookup_Contact_By_Email output.</description>
+        <name>ContactId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description
+    >Human-readable error message populated when a DML or email fault occurs. Empty on success.</description>
+        <name>ErrorMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <stringValue />
+        </value>
+    </variables>
+    <variables>
+        <description
+    >True when the OTP was written to the Contact and the verification email was sent successfully.</description>
+        <name>Success</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <description
+    >Contact record queried by ID. Used to obtain the email address and first name for the verification email.</description>
+        <name>varContact</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+    <variables>
+        <description
+    >The 6-digit OTP string returned by the OtpGenerator Apex invocable action.</description>
+        <name>varOtpCode</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <stringValue />
+        </value>
+    </variables>
+</Flow>

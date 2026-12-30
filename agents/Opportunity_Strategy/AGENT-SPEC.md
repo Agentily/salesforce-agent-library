@@ -18,14 +18,13 @@ Salesforce CRM data (Opportunity, related activities, ClosedWon history).
   the model's general knowledge. Analyze (and ideally find-similar) run before
   the strategy prompt.
 - **Recommend, then act on confirmation.** It proposes next steps; it only
-  creates Tasks when the user agrees (writes go through a Flow).
+  creates a Task when the user agrees (writes go through a Flow).
 - **Backing logic:** 2 Apex reads, 3 Prompt Templates (Flex), 1 Flow write.
 - **Guardrails:** `off_topic` (redirect non-sales requests) and
   `ambiguous_question` (ask to clarify). No live-agent escalation — this is an
   internal productivity tool, not a customer channel.
-- **State persists across subagents:** the fetched deal context, the comparable
-  deals, and the generated win strategy are stored so downstream subagents
-  (follow-up, exec summary, next steps) reuse them without re-fetching.
+- **Fresh data each time:** the script fetches the deal context, comparable deals
+  and strategy that each step needs, and clears them after the reply.
 
 ## Subagent Map
 
@@ -101,7 +100,7 @@ pipeline: `analyze_opportunity` → `find_similar_won_deals` → `identify_gaps`
 - **Target:** `flow://OS_CreateNextSteps`
 - **Inputs:** `opportunityId` (string), `nextSteps` (string — newline-separated actions, planner-filled from `win_strategy`)
 - **Outputs:** `taskCount` (string), `isSuccess`, `errorMessage`
-- Creates follow-up `Task` records on the Opportunity. **Only invoked after user confirms.**
+- Creates one follow-up `Task` on the Opportunity. **Only invoked after user confirms.**
 
 ### draft_followup → `draft_followup_email`
 
@@ -125,17 +124,15 @@ pipeline: `analyze_opportunity` → `find_similar_won_deals` → `identify_gaps`
 
 - All strategic actions **available when `@variables.opportunity_id != ""`** —
   nothing runs without a target deal.
-- `build_win_strategy` expects `opp_context` populated (analyze first);
-  `create_next_steps`, `draft_followup`, `exec_summary` expect `win_strategy`
-  populated. Enforced via instructions + the pipeline ordering; the router still
-  allows direct entry, in which case the subagent asks the user to analyze first.
+- The script fetches what each step needs, so every step works on its own.
+- `create_next_steps` stays locked until the user confirms
+  (see [Design patterns](../../docs/DESIGN-PATTERNS.md)).
 
 ## Architecture Pattern
 
 **Hub-and-spoke** router → 6 domain subagents (used as a soft pipeline) + 2
-guardrail subagents (`off_topic`, `ambiguous_question`). Shared state
-(`opp_context`, `similar_deals`, `win_strategy`) lets late steps reuse earlier
-work without re-querying.
+guardrail subagents (`off_topic`, `ambiguous_question`). Each step
+fetches its own data.
 
 ## Agent Configuration
 

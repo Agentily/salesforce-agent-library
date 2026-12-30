@@ -45,6 +45,12 @@ Built-in action `escalate_to_human` uses `@utils.escalate` and needs no backing 
   code by email. The org must have email deliverability enabled (All email)
   and the target Contact must have a valid, reachable `Email`.
 - **Einstein / Agentforce licenses** enabled in the org.
+- **Verified sender** — the code email is sent by the org's **Default Workflow
+  User** (Setup → Process Automation Settings). That user must have a verified
+  email address, or no code is sent and the agent says so.
+- **Contact access** — the agent user must be able to see and edit the Contact.
+  A Contact with no Account is visible only to its owner by default. Triggers on
+  Contact also run as the agent user, so they must work with its access.
 
 ## Deploy
 

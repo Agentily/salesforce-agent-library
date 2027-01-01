@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Customer_Key__c</fullName><description
+  >Customer name that was checked, in lower case without punctuation or legal form.</description><label
+  >Customer Match Key</label><length>120</length><type>Text</type></CustomField>

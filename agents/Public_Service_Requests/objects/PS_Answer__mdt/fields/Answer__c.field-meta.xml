@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Answer__c</fullName><description
+  >The approved answer. Anyone who opens the chat can see it.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Answer</label><length
+  >2000</length><visibleLines>4</visibleLines><type
+  >LongTextArea</type></CustomField>

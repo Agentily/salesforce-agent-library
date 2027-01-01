@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Channel_Review_Note__c</fullName><description
+  >INTERNAL. What the conflict check found when the deal was saved. Never give partners or the agent user access to this field.</description><label
+  >Channel Review Note</label><length>4000</length><visibleLines
+  >8</visibleLines><type>LongTextArea</type></CustomField>

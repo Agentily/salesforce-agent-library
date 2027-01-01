@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Partner_Decision_Reason__c</fullName><description
+  >Reason for the decision, written by a person FOR THE PARTNER. The agent tells it to the partner once the registration is decided. Never mention other partners, customers or opportunities here.</description><label
+  >Decision Reason for Partner</label><length>1000</length><visibleLines
+  >5</visibleLines><type>LongTextArea</type></CustomField>

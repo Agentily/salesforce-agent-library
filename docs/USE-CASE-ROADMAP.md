@@ -1,25 +1,20 @@
 # Roadmap
 
-The library has **27 agents** you can use now, listed in the
-[README](../README.md#agents). **6 more are planned**, listed below.
+The library has **31 agents** you can use now, listed in the
+[README](../README.md#agents). **2 more are planned**, listed below.
 
 ## Planned agents
 
-Ranked in December 2026. Ties are listed in the order we would build them.
+| Agent            | Who uses it | What it does                                                  |
+| ---------------- | ----------- | ------------------------------------------------------------- |
+| Order Management | Customers   | Shows order status and takes change requests                  |
+| Quote Builder    | Sales       | Prepares a draft quote from your products and prices to check |
 
-| #   | Agent                           | Who uses it   | What it does                                                    | Demand | Gap | Fit | Total |
-| --- | ------------------------------- | ------------- | --------------------------------------------------------------- | ------ | --- | --- | ----- |
-| 1   | Warranty & Product Registration | Customers     | Registers products, checks cover, opens claims                  | 3      | 4   | 4   | 11    |
-| 2   | Insurance Claim Intake          | Policyholders | Collects first notice of loss, lists documents, opens the claim | 4      | 3   | 4   | 11    |
-| 3   | Partner Deal Registration       | Partners      | Checks conflicts, registers the deal, reports status            | 3      | 4   | 4   | 11    |
-| 4   | Public Service Requests         | Residents     | Takes requests, checks required details, gives status           | 3      | 4   | 4   | 11    |
+The order in which we build them is not decided yet.
 
-**Order Management** and **Quote Builder** are also planned. They have not been
-scored yet.
+## How we choose agents
 
-## How they are ranked
-
-Each planned agent is scored 1 to 5 on three things, and the scores are added:
+Each idea is scored 1 to 5 on three things, and the scores are added:
 
 - **Demand**: how often the need appears in published surveys and vendor material.
 - **Gap**: how few ready-made options appear to exist.
@@ -27,6 +22,7 @@ Each planned agent is scored 1 to 5 on three things, and the scores are added:
 
 The scores are our judgement, informed by the evidence below. They are not
 survey results. No source we found ranks individual agent use cases by return.
+The two planned agents have not been scored yet.
 
 ## Evidence
 

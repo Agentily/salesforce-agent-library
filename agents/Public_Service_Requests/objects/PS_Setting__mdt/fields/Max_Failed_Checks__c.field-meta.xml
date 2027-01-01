@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Max_Failed_Checks__c</fullName><description
+  >Wrong tracking codes allowed per request and per messaging session before checks are paused. Blank means 5.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Maximum Failed Checks</label><precision>5</precision><scale>0</scale><type
+  >Number</type></CustomField>

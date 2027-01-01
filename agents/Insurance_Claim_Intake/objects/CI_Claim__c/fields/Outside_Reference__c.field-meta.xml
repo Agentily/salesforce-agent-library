@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Outside_Reference__c</fullName><label>Outside Reference</label><description
+  >Police or other reference that the policyholder gave, if any.</description><type
+  >Text</type><length>80</length></CustomField>

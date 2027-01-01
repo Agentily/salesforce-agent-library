@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Partner_Account__c</fullName><description
+  >Partner company that ran the check.</description><label
+  >Partner</label><deleteConstraint>SetNull</deleteConstraint><referenceTo
+  >Account</referenceTo><relationshipLabel
+  >Deal Checks</relationshipLabel><relationshipName
+  >DR_Deal_Checks</relationshipName><type>Lookup</type></CustomField>

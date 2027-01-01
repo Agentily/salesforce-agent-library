@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Contact_Use_Text__c</fullName><description
+  >What optional contact details are used for. Shown before the resident agrees to send a request.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Contact Use Text</label><length>2000</length><visibleLines
+  >4</visibleLines><type>LongTextArea</type></CustomField>

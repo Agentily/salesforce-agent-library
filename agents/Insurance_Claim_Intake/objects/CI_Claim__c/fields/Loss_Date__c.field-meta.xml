@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Loss_Date__c</fullName><label>Loss Date</label><description
+  >Day of the loss, as the policyholder reported it.</description><type
+  >Date</type><required>true</required></CustomField>

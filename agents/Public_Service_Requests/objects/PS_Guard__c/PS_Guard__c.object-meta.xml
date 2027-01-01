@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus
+  >Deployed</deploymentStatus><description
+  >Counts wrong tracking codes, and holds the row that is locked during a save so daily limits hold. Holds no personal data.</description><enableReports
+  >true</enableReports><label>Service Request Guard</label><nameField
+  ><displayFormat>GUARD-{00000}</displayFormat><label
+    >Service Request Guard Number</label><type
+    >AutoNumber</type></nameField><pluralLabel
+  >Service Request Guards</pluralLabel><sharingModel
+  >Private</sharingModel></CustomObject>

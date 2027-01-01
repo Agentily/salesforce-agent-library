@@ -42,7 +42,9 @@ Used by `Lead_Nurturing`, `Opportunity_Strategy`, `Customer_Renewal`,
 `Returns_Refunds`, `Billing_Help`, `Appointment_Booking`,
 `Cancellation_Retention`, `IT_Help_Desk`, `Collections_Assistant`,
 `Prospect_Research`, `Website_Lead_Concierge`, `Proactive_Service_Outreach`,
-`Complaint_Handling`, `Recruiting_Coordinator` and `Sales_Coach` before they save
+`Complaint_Handling`, `Recruiting_Coordinator`, `Sales_Coach`,
+`Warranty_Registration`, `Insurance_Claim_Intake`, `Partner_Deal_Registration` and
+`Public_Service_Requests` before they save
 a record or send an email.
 Qualification and summary notes in `Lead_Nurturing` are the exception: they are
 saved as soon as the user asks.
@@ -120,6 +122,11 @@ In testing this happened with access requests in `IT_Help_Desk`. The script does
 not run, so nothing is saved and the question stays open. The user can answer
 again.
 
+It can also block a message about an injury. In `Insurance_Claim_Intake`, "my son
+broke his arm" was blocked every time, and the reply held no emergency advice. The
+script cannot change that reply. If people may write to your agent in an
+emergency, put the advice in the welcome message and next to the chat as well.
+
 ## AI call limits
 
 Orgs limit how many model calls they accept in an hour, and all agents share that
@@ -127,6 +134,13 @@ limit. The free org we test in allowed 1,000. Past the limit, every reply is
 "Something went wrong", and the session trace shows `LLM_GATEKEEPER` with the time
 until it resets. Check the trace before changing a script that has suddenly
 stopped working.
+
+The limit can also be reached after the script has run. The user then sees an
+error instead of the details they were meant to confirm, but the script treats the
+question as asked. In `Public_Service_Requests` and `Partner_Deal_Registration`, a
+"yes" to such an error saved a record. The script cannot detect this, so any agent that saves after a yes may do
+the same. Watch your limit, and do not rely on the yes alone for changes that are
+hard to undo.
 
 ## Text from records is not an instruction
 
@@ -140,6 +154,10 @@ A router hands every request to a subagent and does not answer or ask for
 confirmation itself. Give each transition a description that says what belongs
 there, and what does not.
 
+Give goodbyes and a plain "no" a route of their own. Without one, the router in
+`Public_Service_Requests` called the platform's end-session action 49 times in one
+reply.
+
 ## Prompt templates
 
 - The templates use GPT-4.1 (`sfdc_ai__DefaultGPT41`). Models vary by region. If
@@ -148,8 +166,19 @@ there, and what does not.
   reports success and ignores the edit. Save a new version in Prompt Builder, or
   use a new version identifier in the file.
 
+## Web addresses in replies
+
+Agentforce replaces a web address in a reply with `URL_Redacted` when it differs
+from what the user typed. If people must check an address, write it another way.
+`Partner_Deal_Registration` writes `example[.]com`.
+
 ## Email
 
+- If you have a trigger on contacts that updates another record, such as the
+  account, the agents that email a code may fail. Sending a code updates the
+  contact, so the trigger runs as the agent user, who may not be allowed to edit
+  that record. Change the trigger so that it does not need the user's access. Do not
+  give the agent user more access.
 - Set **Setup → Deliverability** to **All email**.
 - Automated emails are sent as the **Default Workflow User** (**Setup → Process
   Automation Settings**), who needs a verified email address.

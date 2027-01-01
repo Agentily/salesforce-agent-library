@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Claim Loss Type</label><pluralLabel
+  >Claim Loss Types</pluralLabel><description
+  >The types of loss a policyholder can report, and the documents to ask for. The label is shown to the customer and saved on the claim. The packaged records are generic samples: replace them with your own.</description><visibility
+  >Public</visibility></CustomObject>

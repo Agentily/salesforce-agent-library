@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Purchased_From__c</fullName>
+<label>Purchased From</label>
+<description
+  >First purchase date this term applies to. Leave blank for no limit.</description>
+<inlineHelpText
+  >First purchase date this term applies to. Leave blank for no limit.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability><type
+  >Date</type><required>false</required>
+</CustomField>

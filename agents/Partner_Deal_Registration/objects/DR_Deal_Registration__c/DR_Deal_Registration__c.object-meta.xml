@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus
+  >Deployed</deploymentStatus><description
+  >A deal that a partner asked to register. The agent creates it after the partner agrees. People decide on it: the agent never changes the status to approved or declined. Private, because one partner must never see the deals of another.</description><enableActivities
+  >false</enableActivities><enableReports>true</enableReports><enableSearch
+  >true</enableSearch><label>Deal Registration</label><nameField><displayFormat
+    >DR-{00000}</displayFormat><label>Reference</label><type
+    >AutoNumber</type></nameField><pluralLabel
+  >Deal Registrations</pluralLabel><sharingModel
+  >Private</sharingModel><visibility>Public</visibility></CustomObject>

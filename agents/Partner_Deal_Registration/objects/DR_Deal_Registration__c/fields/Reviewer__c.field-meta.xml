@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Reviewer__c</fullName><description
+  >Person in the channel team who handles this registration. Use it instead of changing the owner.</description><label
+  >Reviewer</label><deleteConstraint>SetNull</deleteConstraint><referenceTo
+  >User</referenceTo><relationshipLabel
+  >Deal Registrations to Review</relationshipLabel><relationshipName
+  >DR_Deal_Registrations</relationshipName><type>Lookup</type></CustomField>

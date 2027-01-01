@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>Example</label>
+<protected>false</protected>
+<values><field>Product_Family__c</field><value
+      xsi:type="xsd:string"
+    >Example Family</value></values>
+<values><field>Months__c</field><value xsi:type="xsd:double">12</value></values>
+<values><field>Included__c</field><value
+      xsi:type="xsd:string"
+    >Faults in materials or workmanship under normal home use.</value></values>
+<values><field>Not_Included__c</field><value
+      xsi:type="xsd:string"
+    >Accidental damage, normal wear, and damage from repairs by others.</value></values>
+</CustomMetadata>

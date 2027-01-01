@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+><label>Vehicle Accident</label><protected>false</protected><values><field
+    >Documents__c</field><value
+      xsi:type="xsd:string"
+    >Photos of the vehicles and the place, if you have them
+Names and contact details of the other people involved
+Police reference, if there is one
+Repair estimate, if you have one</value></values><values><field
+    >Sort_Order__c</field><value
+      xsi:type="xsd:double"
+    >10.0</value></values><values><field>Is_Active__c</field><value
+      xsi:type="xsd:boolean"
+    >true</value></values></CustomMetadata>

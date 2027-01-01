@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Other_Contact_Text__c</fullName><description
+  >Other ways to reach you, offered when no person can join the chat.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Other Contact Text</label><length>2000</length><visibleLines
+  >4</visibleLines><type>LongTextArea</type></CustomField>

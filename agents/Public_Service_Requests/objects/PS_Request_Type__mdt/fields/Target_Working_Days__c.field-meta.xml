@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Target_Working_Days__c</fullName><description
+  >Target response time in working days. Blank means no target is mentioned.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Target (Working Days)</label><precision>5</precision><scale>0</scale><type
+  >Number</type></CustomField>

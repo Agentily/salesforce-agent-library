@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+><label>Missed bin collection</label><protected>false</protected><values><field
+    >Active__c</field><value xsi:type="xsd:boolean">true</value></values><values
+  ><field>Is_Sample__c</field><value
+      xsi:type="xsd:boolean"
+    >true</value></values><values><field>Covers__c</field><value
+      xsi:type="xsd:string"
+    >A household bin that was not emptied on collection day</value></values><values
+  ><field>Location_Question__c</field><value
+      xsi:type="xsd:string"
+    >Which address was missed? Give the house number and street.</value></values><values
+  ><field>Target_Working_Days__c</field><value
+      xsi:type="xsd:double"
+    >3.0</value></values><values><field>Mention_Duplicates__c</field><value
+      xsi:type="xsd:boolean"
+    >false</value></values><values><field>Detail_1_Label__c</field><value
+      xsi:type="xsd:string"
+    >Bin type</value></values><values><field>Detail_1_Question__c</field><value
+      xsi:type="xsd:string"
+    >Which bin was missed, for example general waste, recycling or garden waste?</value></values><values
+  ><field>Detail_2_Label__c</field><value
+      xsi:type="xsd:string"
+    >Collection day</value></values><values><field
+    >Detail_2_Question__c</field><value
+      xsi:type="xsd:string"
+    >On which day should it have been collected?</value></values><values><field
+    >Detail_3_Label__c</field><value xsi:nil="true" /></values><values><field
+    >Detail_3_Question__c</field><value
+      xsi:nil="true"
+    /></values></CustomMetadata>

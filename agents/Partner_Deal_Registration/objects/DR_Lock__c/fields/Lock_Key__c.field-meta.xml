@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Lock_Key__c</fullName><description
+  >Hash of the partner or customer being handled. Not readable.</description><label
+  >Lock Key</label><caseSensitive>true</caseSensitive><externalId
+  >true</externalId><length>64</length><unique>true</unique><type
+  >Text</type></CustomField>

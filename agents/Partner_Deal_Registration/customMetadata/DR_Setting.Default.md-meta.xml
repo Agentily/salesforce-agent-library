@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+><label>Default</label><protected>false</protected><values><field
+    >Protection_Days__c</field><value
+      xsi:type="xsd:double"
+    >90</value></values><values><field>Max_Checks_Per_Day__c</field><value
+      xsi:type="xsd:double"
+    >10</value></values><values><field>Currencies__c</field><value
+      xsi:type="xsd:string"
+    >USD,EUR,GBP,INR,AUD,CAD,JPY,CHF,SGD,AED</value></values><values><field
+    >Shared_Domains__c</field><value xsi:type="xsd:string">gmail.com
+googlemail.com
+outlook.com
+hotmail.com
+live.com
+msn.com
+yahoo.com
+yahoo.co.uk
+yahoo.co.in
+ymail.com
+rocketmail.com
+icloud.com
+me.com
+mac.com
+aol.com
+proton.me
+protonmail.com
+pm.me
+gmx.com
+gmx.de
+gmx.net
+web.de
+mail.com
+mail.ru
+yandex.com
+yandex.ru
+zoho.com
+zohomail.com
+rediffmail.com
+qq.com
+163.com
+126.com
+fastmail.com
+tutanota.com
+hey.com
+orange.fr
+free.fr
+laposte.net
+libero.it
+t-online.de
+btinternet.com
+comcast.net
+verizon.net
+att.net
+facebook.com
+fb.com
+instagram.com
+linkedin.com
+twitter.com
+x.com
+youtube.com
+tiktok.com
+pinterest.com
+google.com
+sites.google.com
+linktr.ee
+wixsite.com
+wordpress.com
+blogspot.com
+squarespace.com
+weebly.com
+webflow.io
+myshopify.com
+github.io
+netlify.app
+vercel.app
+herokuapp.com
+business.site
+notion.site
+carrd.co
+co.uk
+org.uk
+ac.uk
+gov.uk
+com.au
+net.au
+org.au
+co.nz
+co.in
+net.in
+org.in
+co.jp
+or.jp
+co.kr
+com.br
+com.mx
+com.ar
+com.co
+com.cn
+com.hk
+com.tw
+com.sg
+com.my
+com.ph
+com.tr
+com.sa
+com.eg
+com.ng
+co.za
+co.ke
+co.il
+co.id
+co.th
+com.vn
+com.pk
+com.bd
+com.ua
+com.pl</value></values></CustomMetadata>

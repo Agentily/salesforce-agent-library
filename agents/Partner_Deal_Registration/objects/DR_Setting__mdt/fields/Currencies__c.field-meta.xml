@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Currencies__c</fullName><description
+  >Three-letter currency codes that partners may use, separated by commas.</description><label
+  >Currencies</label><fieldManageability
+  >DeveloperControlled</fieldManageability><length>255</length><type
+  >Text</type></CustomField>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+><label>Default</label><protected>false</protected><values><field
+    >Emergency_Text__c</field><value
+      xsi:type="xsd:string"
+    >If anyone is hurt or in danger, move to a safe place and contact your local emergency services straight away.</value></values><values
+  ><field>Danger_Words__c</field><value xsi:type="xsd:string">gas + smell
+gas + leak
+power line + down
+power line + fall
+power cable + down
+power cable + fall
+live wire
+on fire
+house fire
+flames
+explosion
+exploded
+unconscious
+not breathing
+bleeding
+electrocut
+electric shock
+is trapped
+are trapped
+is hurt
+are hurt
+been hurt
+got hurt
+is injured
+are injured
+been injured
+badly hurt
+badly injured</value></values><values><field>Other_Contact_Text__c</field><value
+      xsi:type="xsd:string"
+    >You can also reach us through the contact page on our website.</value></values><values
+  ><field>Contact_Use_Text__c</field><value
+      xsi:type="xsd:string"
+    >Contact details are optional. We use them only to contact you about this request.</value></values><values
+  ><field>Case_Owner__c</field><value xsi:nil="true" /></values><values><field
+    >Case_Origin__c</field><value
+      xsi:type="xsd:string"
+    >Web</value></values><values><field>Max_Requests_Per_Day__c</field><value
+      xsi:type="xsd:double"
+    >100.0</value></values><values><field
+    >Max_Requests_Per_Conversation__c</field><value
+      xsi:type="xsd:double"
+    >3.0</value></values><values><field>Max_Failed_Checks__c</field><value
+      xsi:type="xsd:double"
+    >5.0</value></values><values><field>Pause_Minutes__c</field><value
+      xsi:type="xsd:double"
+    >30.0</value></values></CustomMetadata>

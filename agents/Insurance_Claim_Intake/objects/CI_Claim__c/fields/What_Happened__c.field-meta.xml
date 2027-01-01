@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >What_Happened__c</fullName><label>What Happened</label><description
+  >What the policyholder says happened. Not a finding. Must not contain health details.</description><type
+  >LongTextArea</type><length>4000</length><visibleLines
+  >6</visibleLines></CustomField>

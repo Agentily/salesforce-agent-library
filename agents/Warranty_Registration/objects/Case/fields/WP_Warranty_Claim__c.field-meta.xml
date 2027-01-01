@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>WP_Warranty_Claim__c</fullName>
+<label>Warranty Claim</label>
+<description
+  >Ticked when the case is a warranty claim. While such a case is open, no second claim can be opened for the same product.</description>
+<inlineHelpText
+  >Ticked when the case is a warranty claim. While such a case is open, no second claim can be opened for the same product.</inlineHelpText>
+<type>Checkbox</type><defaultValue>false</defaultValue>
+</CustomField>

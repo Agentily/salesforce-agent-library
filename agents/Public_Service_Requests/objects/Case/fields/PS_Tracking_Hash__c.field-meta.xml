@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >PS_Tracking_Hash__c</fullName><description
+  >Salted hash of the tracking code that the resident needs to see the status. The code itself is not stored.</description><label
+  >Tracking Code Hash</label><length>130</length><type>Text</type></CustomField>

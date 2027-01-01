@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Partner_Contact__c</fullName><description
+  >Verified contact who registered the deal.</description><label
+  >Registered By</label><deleteConstraint>SetNull</deleteConstraint><referenceTo
+  >Contact</referenceTo><relationshipLabel
+  >Deal Registrations</relationshipLabel><relationshipName
+  >DR_Deal_Registrations</relationshipName><type>Lookup</type></CustomField>

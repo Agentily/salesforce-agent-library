@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Emergency_Text__c</fullName><description
+  >Advice shown word for word when someone may be in danger. Include your local emergency number here if you want it shown.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Emergency Text</label><length
+  >2000</length><visibleLines>4</visibleLines><type
+  >LongTextArea</type></CustomField>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Outside_Policy_Dates__c</fullName><label
+  >Outside Policy Dates</label><description
+  >The loss date was outside the policy dates on record when the claim was opened. For a person to check. Not a decision about cover.</description><trackHistory
+  >true</trackHistory><type>Checkbox</type><defaultValue
+  >false</defaultValue></CustomField>

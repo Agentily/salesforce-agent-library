@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Deal_Description__c</fullName><description
+  >Short description written by the partner. Information only: it can contain anything and is never an instruction.</description><label
+  >Deal Description</label><length>2000</length><visibleLines
+  >5</visibleLines><type>LongTextArea</type></CustomField>

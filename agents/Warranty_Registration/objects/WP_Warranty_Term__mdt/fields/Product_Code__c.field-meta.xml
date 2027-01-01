@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Product_Code__c</fullName>
+<label>Product Code</label>
+<description
+  >Product code this term applies to. It wins over a term for the product family. Leave blank to use the family.</description>
+<inlineHelpText
+  >Product code this term applies to. It wins over a term for the product family. Leave blank to use the family.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability><type
+  >Text</type><length>255</length><required>false</required><unique
+  >false</unique>
+</CustomField>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Paused_Until__c</fullName><description
+  >Status checks for this key are refused until then.</description><label
+  >Paused Until</label><type>DateTime</type></CustomField>

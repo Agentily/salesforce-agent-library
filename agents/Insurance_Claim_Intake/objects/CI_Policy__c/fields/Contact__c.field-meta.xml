@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Contact__c</fullName><label>Policyholder</label><description
+  >Person who holds the policy. The agent shows a policy only to this person, after the emailed code.</description><type
+  >Lookup</type><required>true</required><referenceTo
+  >Contact</referenceTo><relationshipLabel
+  >Insurance Policies</relationshipLabel><relationshipName
+  >CI_Policies</relationshipName><deleteConstraint
+  >Restrict</deleteConstraint></CustomField>

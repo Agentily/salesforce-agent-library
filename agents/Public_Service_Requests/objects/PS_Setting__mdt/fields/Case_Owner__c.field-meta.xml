@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Case_Owner__c</fullName><description
+  >Username, or developer name of a case queue, that gets new requests. Blank uses your active case assignment rule.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Case Owner</label><length
+  >255</length><type>Text</type></CustomField>

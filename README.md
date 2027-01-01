@@ -18,6 +18,10 @@ needs. Nothing in here is tied to a particular org or company.
 | [Billing_Help](agents/Billing_Help/)                             | Customers         | Verifies the customer by email code, explains their own charges and balance, and opens a billing dispute once they confirm. Never takes payments or promises credits.                                     |
 | [Appointment_Booking](agents/Appointment_Booking/)               | Customers         | Verifies the customer by email code, then books, moves and cancels their own appointments on one calendar once they confirm.                                                                              |
 | [Cancellation_Retention](agents/Cancellation_Retention/)         | Customers         | Verifies the customer by email code, asks why they are leaving, may show one offer you approved, and logs their choice once they confirm.                                                                 |
+| [Warranty_Registration](agents/Warranty_Registration/)           | Customers         | Verifies the customer by email code, registers products they bought, says whether their own products are under warranty, and opens a warranty claim once they confirm. A person decides on every claim.   |
+| [Insurance_Claim_Intake](agents/Insurance_Claim_Intake/)         | Policyholders     | Verifies the policyholder by email code, takes the first report of a loss, opens the claim once they confirm, and lists the documents needed. Never says whether a loss is covered.                       |
+| [Partner_Deal_Registration](agents/Partner_Deal_Registration/)   | Partners          | Verifies the partner by email code, registers a deal once they confirm, and shows the status of their own registrations. Says only whether the channel team needs to review a deal, never why.            |
+| [Public_Service_Requests](agents/Public_Service_Requests/)       | Residents         | Takes reports such as potholes and missed bins once the resident confirms, and gives the status to someone with the reference and secret code. Puts danger to life first.                                 |
 | [FAQ_Escalation_Agent](agents/FAQ_Escalation_Agent/)             | Customers         | Answers only from the approved answers you fill in, and hands over to a person when it has none.                                                                                                          |
 | [Local_Info_Agent](agents/Local_Info_Agent/)                     | Customers         | Gives weather and opening hours for a fictional resort. Uses sample data; shows Apex and Flow actions together.                                                                                           |
 | [Website_Lead_Concierge](agents/Website_Lead_Concierge/)         | Website visitors  | Answers questions from approved answers, takes contact details with consent, and books a meeting once the visitor confirms.                                                                               |
@@ -39,7 +43,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [IT_Help_Desk](agents/IT_Help_Desk/)                             | Employees         | Troubleshoots common IT problems from approved steps, logs IT tickets and access requests after a clear yes, and shows employees their own tickets.                                                       |
 | [Recruiting_Coordinator](agents/Recruiting_Coordinator/)         | HR and recruiting | Shows openings, applications and interviews, schedules interviews once you confirm, and drafts candidate replies and updates. Never judges candidates and never sends anything.                           |
 
-**27 agents are available now**, and 6 more are planned. See the
+**31 agents are available now**, and 2 more are planned. See the
 [roadmap](docs/USE-CASE-ROADMAP.md).
 
 ## What has been tested
@@ -47,12 +51,12 @@ needs. Nothing in here is tied to a particular org or company.
 As of January 2027, against a Developer Edition org:
 
 - Every agent passed a check-only deployment, its Agent Script compiled, and all
-  664 bundled Apex tests passed.
+  872 bundled Apex tests passed.
 - Every agent was also tested in live conversations with real actions, including
   the prompt templates. The tests covered normal requests, off-topic questions
   and, for the agents that save after confirmation, saying yes, saying no and
   changing the subject.
-- **Not confirmed:** that emails arrive. Six agents verify customers with a code
+- **Not confirmed:** that emails arrive. Nine agents verify customers with a code
   sent by email, and that email step was skipped in their live conversations. See
   [email settings](docs/DESIGN-PATTERNS.md#email).
 - **Not tested:** publishing the agents and using them on a real channel, such as
@@ -92,8 +96,9 @@ and an org with Agentforce turned on.
 
 > **Deploying more than one?** Some agents ship their own copy of a shared part.
 > `Verification_Agent`, `Case_Resolution_Agent`, `Returns_Refunds`,
-> `Billing_Help`, `Appointment_Booking` and `Cancellation_Retention` include the
-> same verification flows, so in one org they share a single copy, and changing it
+> `Billing_Help`, `Appointment_Booking`, `Cancellation_Retention`,
+> `Warranty_Registration`, `Insurance_Claim_Intake` and
+> `Partner_Deal_Registration` include the same verification flows, so in one org they share a single copy, and changing it
 > affects all of them. `Billing_Help` and `Collections_Assistant` share the same
 > invoice objects.
 

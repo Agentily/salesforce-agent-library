@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Shared_Domains__c</fullName><description
+  >Domains that do not identify one customer, one per line: free email, social media, website builders and country endings such as co.uk.</description><label
+  >Shared Domains</label><fieldManageability
+  >DeveloperControlled</fieldManageability><length>6000</length><visibleLines
+  >10</visibleLines><type>LongTextArea</type></CustomField>

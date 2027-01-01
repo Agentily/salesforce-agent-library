@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >End_Date__c</fullName><label>End Date</label><description
+  >Last day of the policy period. Blank means no end date is recorded.</description><type
+  >Date</type></CustomField>

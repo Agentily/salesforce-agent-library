@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>WP_Serial_Key__c</fullName>
+<label>Serial Key</label>
+<description
+  >The serial number in capitals, letters and digits only. It must be unique, so the same product cannot be registered twice.</description>
+<inlineHelpText
+  >The serial number in capitals, letters and digits only. It must be unique, so the same product cannot be registered twice.</inlineHelpText>
+<type>Text</type><length>80</length><required>false</required><unique
+  >true</unique><caseSensitive>false</caseSensitive><externalId
+  >true</externalId>
+</CustomField>

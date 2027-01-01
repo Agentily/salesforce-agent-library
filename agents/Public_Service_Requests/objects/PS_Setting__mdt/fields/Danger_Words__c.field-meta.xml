@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Danger_Words__c</fullName><description
+  >One per line. The emergency text is shown when a message has all the words of a line. Put + between words that may be apart, for example gas + smell.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Danger Words</label><length
+  >2000</length><visibleLines>4</visibleLines><type
+  >LongTextArea</type></CustomField>

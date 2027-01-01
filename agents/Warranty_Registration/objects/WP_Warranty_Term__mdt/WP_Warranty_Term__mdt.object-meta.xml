@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>Warranty Term</label>
+<pluralLabel>Warranty Terms</pluralLabel>
+<description
+  >How long products are covered and what the warranty includes. Used by the Warranty and Product Registration agent. One record for each product code or product family.</description>
+<visibility>Public</visibility>
+</CustomObject>

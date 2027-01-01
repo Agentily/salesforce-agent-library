@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Not_Included__c</fullName>
+<label>Not Included</label>
+<description
+  >What the warranty does not cover, in words customers may see.</description>
+<inlineHelpText
+  >What the warranty does not cover, in words customers may see.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability><type
+  >LongTextArea</type><length>2000</length><visibleLines>5</visibleLines>
+</CustomField>

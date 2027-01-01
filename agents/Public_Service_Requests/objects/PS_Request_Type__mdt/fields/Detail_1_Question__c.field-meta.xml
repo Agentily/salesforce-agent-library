@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Detail_1_Question__c</fullName><description
+  >How to ask for required detail 1. Say what to answer when the resident cannot know it.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Detail 1 Question</label><length>255</length><type>Text</type></CustomField>

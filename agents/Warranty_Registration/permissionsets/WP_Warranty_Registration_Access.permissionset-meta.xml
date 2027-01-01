@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>Warranty Registration Agent Access</label>
+<description
+  >For the Warranty and Product Registration agent user only: its Apex actions, the verification flows and the contact fields they use. Gives no direct access to assets, products or cases.</description>
+<hasActivationRequired>false</hasActivationRequired>
+<classAccesses><apexClass>OtpGenerator</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_CheckClaim</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_CheckRegistration</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_GetMyProducts</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_GetToday</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_OpenClaim</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>WP_RegisterProduct</apexClass><enabled
+    >true</enabled></classAccesses>
+<fieldPermissions><field>Contact.Verification_Attempts__c</field><editable
+    >true</editable><readable>true</readable></fieldPermissions>
+<fieldPermissions><field>Contact.Verification_Code__c</field><editable
+    >true</editable><readable>true</readable></fieldPermissions>
+<fieldPermissions><field>Contact.Verification_Expiry__c</field><editable
+    >true</editable><readable>true</readable></fieldPermissions>
+<fieldPermissions><field>Contact.Verification_Locked__c</field><editable
+    >true</editable><readable>true</readable></fieldPermissions>
+<objectPermissions><object>Contact</object><allowRead
+    >true</allowRead><allowCreate>false</allowCreate><allowEdit
+    >true</allowEdit><allowDelete>false</allowDelete><modifyAllRecords
+    >false</modifyAllRecords><viewAllRecords
+    >false</viewAllRecords></objectPermissions>
+<userPermissions><enabled>true</enabled><name>RunFlow</name></userPermissions>
+</PermissionSet>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Verification_Locked__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+  >Set to true after 3 consecutive failed OTP attempts. Prevents further verification attempts until manually cleared or code TTL passes.</description>
+    <label>Verification Locked</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Checkbox</type>
+</CustomField>

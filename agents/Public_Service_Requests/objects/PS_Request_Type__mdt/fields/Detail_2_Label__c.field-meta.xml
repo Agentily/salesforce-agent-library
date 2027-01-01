@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Detail_2_Label__c</fullName><description
+  >Short name of required detail 2, for example Lamp post number. Blank means no such detail.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Detail 2 Label</label><length
+  >80</length><type>Text</type></CustomField>

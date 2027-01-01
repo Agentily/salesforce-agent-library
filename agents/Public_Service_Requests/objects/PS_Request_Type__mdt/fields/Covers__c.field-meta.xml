@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Covers__c</fullName><description
+  >What belongs to this type, to help the agent choose.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label>Covers</label><length
+  >255</length><type>Text</type></CustomField>

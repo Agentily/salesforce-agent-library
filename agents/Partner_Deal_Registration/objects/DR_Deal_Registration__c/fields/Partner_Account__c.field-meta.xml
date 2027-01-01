@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Partner_Account__c</fullName><description
+  >Partner company that registered the deal. People of this company can ask the agent for its status.</description><label
+  >Partner</label><deleteConstraint>Restrict</deleteConstraint><referenceTo
+  >Account</referenceTo><relationshipLabel
+  >Deal Registrations</relationshipLabel><relationshipName
+  >DR_Deal_Registrations</relationshipName><type>Lookup</type></CustomField>

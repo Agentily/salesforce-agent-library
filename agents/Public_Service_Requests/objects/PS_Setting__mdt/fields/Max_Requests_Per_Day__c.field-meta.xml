@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Max_Requests_Per_Day__c</fullName><description
+  >Most requests the agent may open in any 24 hours. 0 or blank stops new requests.</description><fieldManageability
+  >DeveloperControlled</fieldManageability><label
+  >Maximum Requests Per Day</label><precision>5</precision><scale>0</scale><type
+  >Number</type></CustomField>

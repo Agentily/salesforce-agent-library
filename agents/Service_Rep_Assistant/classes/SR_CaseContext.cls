@@ -42,6 +42,11 @@ public with sharing class SR_CaseContext {
     public String errorMessage;
   }
 
+  /**
+   * Read a case with its recent comments, emails and open tasks.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Read Case Context'
     description='Read a case with its recent comments, emails and open tasks'
@@ -54,7 +59,7 @@ public with sharing class SR_CaseContext {
         fill(res, SR_CaseFinder.find(r.caseRef));
         res.isSuccess = true;
       } catch (Exception e) {
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
@@ -133,7 +138,7 @@ public with sharing class SR_CaseContext {
         }
       }
     } catch (Exception e) {
-      commentError = 'Could not be read: ' + e.getMessage();
+      commentError = 'Could not be read: ' + safeMessage(e);
     }
 
     List<String> emails = new List<String>();
@@ -158,7 +163,7 @@ public with sharing class SR_CaseContext {
         );
       }
     } catch (Exception e) {
-      emailError = 'Could not be read: ' + e.getMessage();
+      emailError = 'Could not be read: ' + safeMessage(e);
     }
 
     List<String> tasks = new List<String>();
@@ -182,7 +187,7 @@ public with sharing class SR_CaseContext {
         );
       }
     } catch (Exception e) {
-      taskError = 'Could not be read: ' + e.getMessage();
+      taskError = 'Could not be read: ' + safeMessage(e);
     }
 
     String base = String.join(basics, '\n');
@@ -218,5 +223,13 @@ public with sharing class SR_CaseContext {
 
   private static String text(String value, Integer max) {
     return String.isBlank(value) ? 'not set' : value.trim().abbreviate(max);
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof SR_CaseFinder.CaseException) {
+      return e.getMessage();
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

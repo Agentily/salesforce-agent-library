@@ -26,18 +26,18 @@ private class DQ_CompletenessScanTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     DQ_CompletenessScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.completenessSummary.contains('Industry'),
       'Summary should list the Industry field'
     );
-    System.assert(
+    Assert.isTrue(
       res.completenessSummary.contains('Top offenders'),
       'Summary should include top offenders'
     );
-    System.assert(
+    Assert.isTrue(
       res.completenessSummary.contains('Empty Co'),
       'Empty Co should be a top offender'
     );
@@ -56,8 +56,8 @@ private class DQ_CompletenessScanTest {
     Test.stopTest();
 
     DQ_CompletenessScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.completenessSummary.contains('Account'),
       'Should have defaulted to Account'
     );
@@ -83,8 +83,8 @@ private class DQ_CompletenessScanTest {
     Test.stopTest();
 
     DQ_CompletenessScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.completenessSummary.contains('all evaluated records have') ||
       res.completenessSummary.contains('All evaluated records have'),
       'Expected all-populated message'
@@ -103,8 +103,8 @@ private class DQ_CompletenessScanTest {
     Test.stopTest();
 
     DQ_CompletenessScan.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage.contains('supports Account and Contact'),
       'Expected unsupported-object error'
     );

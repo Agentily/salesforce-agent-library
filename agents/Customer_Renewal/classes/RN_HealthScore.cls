@@ -30,6 +30,11 @@ public with sharing class RN_HealthScore {
     )
     public String errorMessage;
   }
+  /**
+   * Assess an account renewal health.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Account Health Score'
     description='Assess an account renewal health'

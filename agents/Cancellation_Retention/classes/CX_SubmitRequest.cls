@@ -61,6 +61,11 @@ public without sharing class CX_SubmitRequest {
     public Boolean isSuccess;
   }
 
+  /**
+   * Log a confirmed cancellation or accepted offer as a Case.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CX Submit Request'
     description='Log a confirmed cancellation or accepted offer as a Case (write; requires prior customer confirmation)'

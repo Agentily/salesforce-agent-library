@@ -13,11 +13,13 @@ system:
         welcome: "Hello! I'm an AI assistant and can answer common questions. How can I help?"
         error: "I'm sorry, something went wrong. Please try again."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     developer_name: "FAQ_Escalation_Agent"
     agent_label: "FAQ & Escalation Agent"
     agent_type: "AgentforceServiceAgent"
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
     description: "Answers common questions from approved content only, and escalates to a human when it has no answer or the customer asks"
 
 variables:

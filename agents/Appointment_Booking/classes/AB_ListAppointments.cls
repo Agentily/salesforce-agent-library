@@ -29,6 +29,11 @@ public with sharing class AB_ListAppointments {
     public Boolean isSuccess = false;
   }
 
+  /**
+   * List the upcoming appointments of the verified contact.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='List My Appointments'
     description='List the upcoming appointments of the verified contact'

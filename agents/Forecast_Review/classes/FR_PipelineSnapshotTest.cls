@@ -42,19 +42,19 @@ private class FR_PipelineSnapshotTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     FR_PipelineSnapshot.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals(null, res.errorMessage, 'No error expected');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(null, res.errorMessage, 'No error expected');
+    Assert.isTrue(
       String.isNotBlank(res.snapshot),
       'Snapshot should not be blank'
     );
-    System.assert(
+    Assert.isTrue(
       res.snapshot.contains('Prospecting'),
       'Snapshot should contain a stage name'
     );
-    System.assert(
+    Assert.isTrue(
       res.snapshot.contains('Total'),
       'Snapshot should contain a total line'
     );
@@ -70,10 +70,10 @@ private class FR_PipelineSnapshotTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     FR_PipelineSnapshot.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(
       true,
       res.snapshot.startsWith('No open pipeline for this quarter'),
       'Expected empty-pipeline message'

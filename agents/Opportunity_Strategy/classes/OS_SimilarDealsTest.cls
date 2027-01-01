@@ -60,15 +60,15 @@ private class OS_SimilarDealsTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     OS_SimilarDeals.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assertNotEquals('0', res.matchCount, 'Should find matches');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.areNotEqual('0', res.matchCount, 'Should find matches');
+    Assert.isTrue(
       String.isNotBlank(res.similarDealsSummary),
       'Summary should not be blank'
     );
-    System.assertEquals(null, res.errorMessage, 'No error expected');
+    Assert.areEqual(null, res.errorMessage, 'No error expected');
   }
 
   @isTest
@@ -96,14 +96,14 @@ private class OS_SimilarDealsTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     OS_SimilarDeals.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Should not succeed');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Should not succeed');
+    Assert.isTrue(
       String.isNotBlank(res.errorMessage),
       'Error message expected'
     );
-    System.assertEquals('0', res.matchCount, 'No matches when not found');
+    Assert.areEqual('0', res.matchCount, 'No matches when not found');
   }
 
   @isTest
@@ -117,8 +117,8 @@ private class OS_SimilarDealsTest {
     );
     Test.stopTest();
 
-    System.assertEquals(false, results[0].isSuccess, 'Invalid id should fail');
-    System.assert(
+    Assert.areEqual(false, results[0].isSuccess, 'Invalid id should fail');
+    Assert.isTrue(
       String.isNotBlank(results[0].errorMessage),
       'Error message expected'
     );
@@ -155,8 +155,8 @@ private class OS_SimilarDealsTest {
     );
     Test.stopTest();
 
-    System.assertEquals(true, results[0].isSuccess, 'Fallback should succeed');
-    System.assert(
+    Assert.areEqual(true, results[0].isSuccess, 'Fallback should succeed');
+    Assert.isTrue(
       String.isNotBlank(results[0].similarDealsSummary),
       'Summary should not be blank'
     );

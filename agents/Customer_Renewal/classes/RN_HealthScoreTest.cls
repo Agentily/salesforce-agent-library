@@ -25,11 +25,11 @@ private class RN_HealthScoreTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     RN_HealthScore.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Assessment should succeed');
-    System.assertEquals(acct.Id, res.accountId, 'Account Id should echo');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Assessment should succeed');
+    Assert.areEqual(acct.Id, res.accountId, 'Account Id should echo');
+    Assert.isTrue(
       String.isNotBlank(res.healthSummary),
       'Health summary should not be blank'
     );
@@ -51,11 +51,11 @@ private class RN_HealthScoreTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     RN_HealthScore.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Missing account should fail');
-    System.assertEquals(deletedId, res.accountId, 'Account Id should echo');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Missing account should fail');
+    Assert.areEqual(deletedId, res.accountId, 'Account Id should echo');
+    Assert.isTrue(
       res.errorMessage != null &&
       res.errorMessage.contains('Account not found'),
       'Error message should indicate not found'

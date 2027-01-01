@@ -38,6 +38,11 @@ public with sharing class DQ_CompletenessScan {
     public String errorMessage;
   }
 
+  /**
+   * Scan an object for records missing key fields.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='DQ Completeness Scan'
     description='Scan an object for records missing key fields'
@@ -161,7 +166,7 @@ public with sharing class DQ_CompletenessScan {
       res.isSuccess = true;
     } catch (Exception e) {
       res.isSuccess = false;
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
     }
     return res;
   }
@@ -183,5 +188,10 @@ public with sharing class DQ_CompletenessScan {
       RecordMiss other = (RecordMiss) o;
       return other.missCount - this.missCount; // descending by missing count
     }
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

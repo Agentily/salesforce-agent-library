@@ -25,6 +25,11 @@ public with sharing class FR_StageDeltas {
     )
     public String errorMessage;
   }
+  /**
+   * Period-over-period stage and amount movement.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Stage Deltas'
     description='Period-over-period stage and amount movement'
@@ -168,8 +173,13 @@ public with sharing class FR_StageDeltas {
       }
     } catch (Exception e) {
       res.isSuccess = false;
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
     }
     return res;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

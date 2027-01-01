@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Owner__c</fullName>
+    <description
+  >Username of an active user, or the developer name of a lead queue. Blank uses your active lead assignment rule.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Lead Owner</label>
+    <length>80</length>
+    <type>Text</type>
+</CustomField>

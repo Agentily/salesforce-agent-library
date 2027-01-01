@@ -9,29 +9,6 @@
 public without sharing class AB_Calendar {
   public static final String BOOKED = 'Booked';
   public static final String CANCELLED = 'Cancelled';
-  private static final List<String> WEEKDAYS = new List<String>{
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun'
-  };
-  private static final List<String> MONTHS = new List<String>{
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec'
-  };
 
   /** Message is safe to show the customer. */
   public class BookingException extends Exception {
@@ -84,13 +61,13 @@ public without sharing class AB_Calendar {
       throw new SetupException('The Calendar Owner is not an active user.');
     }
     ownerId = owners[0].Id;
-    zone = findZone(
+    zone = AB_Dates.findZone(
       String.isBlank(setting.Time_Zone__c)
         ? owners[0].TimeZoneSidKey
         : setting.Time_Zone__c
     );
-    openAt = parseMinutes(setting.Open_Time__c);
-    closeAt = parseMinutes(setting.Close_Time__c);
+    openAt = AB_Dates.parseMinutes(setting.Open_Time__c);
+    closeAt = AB_Dates.parseMinutes(setting.Close_Time__c);
     slotMinutes = setting.Slot_Minutes__c?.intValue();
     noticeHours = setting.Min_Notice_Hours__c?.intValue() ?? 0;
     maxDaysAhead = setting.Max_Days_Ahead__c?.intValue() ?? 60;
@@ -120,6 +97,7 @@ public without sharing class AB_Calendar {
 
   // ---- Customer's own appointments ----
 
+  /** The verified contact's Id, or an error when the value is not a contact Id. */
   public static Id toContactId(String value) {
     if (value instanceof Id) {
       Id result = (Id) value;
@@ -157,7 +135,7 @@ public without sharing class AB_Calendar {
     List<Event> mine = upcoming(c.contactId);
     if (c.kind != 'book') {
       for (Event e : mine) {
-        if (code(e.StartDateTime) == clean(r.currentStart)) {
+        if (code(e.StartDateTime) == AB_Dates.clean(r.currentStart)) {
           c.current = e;
         }
       }
@@ -264,14 +242,18 @@ public without sharing class AB_Calendar {
               s.format('HH:mm', zone.getID()) +
               (theirs == null
                 ? ''
-                : ' (' + pretty(s, theirs) + ' ' + theirs.getID() + ')')
+                : ' (' +
+                  AB_Dates.pretty(s, theirs) +
+                  ' ' +
+                  theirs.getID() +
+                  ')')
             );
           }
         }
       }
       if (!times.isEmpty()) {
         found++;
-        lines.add(prettyDate(day) + ': ' + String.join(times, ', '));
+        lines.add(AB_Dates.prettyDate(day) + ': ' + String.join(times, ', '));
       }
     }
     return lines;
@@ -279,7 +261,7 @@ public without sharing class AB_Calendar {
 
   public String hours() {
     List<String> open = new List<String>();
-    for (String d : WEEKDAYS) {
+    for (String d : AB_Dates.WEEKDAYS) {
       if (workingDays.contains(d.toLowerCase())) {
         open.add(d);
       }
@@ -300,44 +282,31 @@ public without sharing class AB_Calendar {
       ' days ahead';
   }
 
+  /** Today's date in the calendar's zone. */
   public Date today() {
     return localDate(rightNow());
   }
 
   // ---- Dates and time zones ----
 
+  /** The current moment. Tests can set it. */
   public static Datetime rightNow() {
     return nowOverride ?? Datetime.now();
   }
 
   /** The customer's zone, or null when it is blank or the same as the calendar's. */
   public TimeZone customerZone(String value) {
-    String v = clean(value);
+    String v = AB_Dates.clean(value);
     if (v == '') {
       return null;
     }
-    TimeZone z = findZone(v);
+    TimeZone z = AB_Dates.findZone(v);
     if (z == null) {
       throw new BookingException(
         'I did not recognise that time zone. Please name a city, for example Europe/Paris.'
       );
     }
     return z.getID() == zone.getID() ? null : z;
-  }
-
-  public static Date parseDate(String value) {
-    String v = clean(value);
-    // Date.valueOf rolls 30 February over to 2 March, so compare the result.
-    if (Pattern.matches('\\d{4}-\\d{2}-\\d{2}', v)) {
-      List<String> p = v.split('-');
-      Integer month = Integer.valueOf(p[1]);
-      Integer day = Integer.valueOf(p[2]);
-      Date d = Date.newInstance(Integer.valueOf(p[0]), month, day);
-      if (d.month() == month && d.day() == day) {
-        return d;
-      }
-    }
-    throw new BookingException('That is not a valid date.');
   }
 
   /** Start time as yyyy-MM-dd HH:mm in the calendar's zone. Used to pick an appointment. */
@@ -354,7 +323,7 @@ public without sharing class AB_Calendar {
     String text =
       (appointmentType ?? 'Appointment') +
       ', ' +
-      pretty(startAt, zone) +
+      AB_Dates.pretty(startAt, zone) +
       ' to ' +
       endAt.format('HH:mm', zone.getID()) +
       ' (' +
@@ -364,61 +333,19 @@ public without sharing class AB_Calendar {
       ? text
       : text +
         ', which is ' +
-        pretty(startAt, theirs) +
+        AB_Dates.pretty(startAt, theirs) +
         ' in ' +
         theirs.getID();
-  }
-
-  /** English day and month names, whatever the language of the running user. */
-  public static String prettyDate(Date d) {
-    return weekday(d) +
-      ' ' +
-      d.day() +
-      ' ' +
-      MONTHS[d.month() - 1] +
-      ' ' +
-      d.year();
-  }
-
-  private static String pretty(Datetime value, TimeZone z) {
-    return prettyDate(Date.valueOf(value.format('yyyy-MM-dd', z.getID()))) +
-      ', ' +
-      value.format('HH:mm', z.getID());
-  }
-
-  private static String weekday(Date d) {
-    // 1 January 1900 was a Monday.
-    return WEEKDAYS[Math.mod(Date.newInstance(1900, 1, 1).daysBetween(d), 7)];
   }
 
   private Date localDate(Datetime value) {
     return Date.valueOf(value.format('yyyy-MM-dd', zone.getID()));
   }
 
-  private static TimeZone findZone(String value) {
-    // An unknown name silently becomes GMT, so compare the result.
-    TimeZone z = TimeZone.getTimeZone(value);
-    return z.getID().equalsIgnoreCase(value) ? z : null;
-  }
-
-  private static String clean(String value) {
-    String v = value?.trim() ?? '';
-    return v.equalsIgnoreCase('none') || v.equalsIgnoreCase('null') ? '' : v;
-  }
-
-  private static Integer parseMinutes(String value) {
-    String v = clean(value);
-    if (!Pattern.matches('([01]?\\d|2[0-3]):[0-5]\\d', v)) {
-      return null;
-    }
-    List<String> p = v.split(':');
-    return Integer.valueOf(p[0]) * 60 + Integer.valueOf(p[1]);
-  }
-
   private Datetime parseStart(String day, String clock, TimeZone z) {
-    Date d = parseDate(day);
-    Integer m = parseMinutes(clock);
-    Datetime result = m == null ? null : toInstant(d, m, z);
+    Date d = AB_Dates.parseDate(day);
+    Integer m = AB_Dates.parseMinutes(clock);
+    Datetime result = m == null ? null : AB_Dates.toInstant(d, m, z);
     if (result == null) {
       throw new BookingException('That is not a valid time.');
     }
@@ -426,31 +353,14 @@ public without sharing class AB_Calendar {
   }
 
   private Datetime instant(Date d, Integer minutes) {
-    return toInstant(d, minutes, zone);
-  }
-
-  /** Local time to a moment in time. Null when clocks skip over that local time. */
-  private static Datetime toInstant(Date d, Integer minutes, TimeZone z) {
-    Datetime wall = Datetime.newInstanceGmt(d, Time.newInstance(0, 0, 0, 0))
-      .addMinutes(minutes);
-    Datetime guess = wall.addSeconds(-z.getOffset(wall) / 1000);
-    Datetime result = wall.addSeconds(-z.getOffset(guess) / 1000);
-    // At midnight some zones skip the hour; a day boundary may then start later.
-    if (
-      minutes > 0 &&
-      result.format('yyyy-MM-dd HH:mm', z.getID()) !=
-      wall.formatGmt('yyyy-MM-dd HH:mm')
-    ) {
-      return null;
-    }
-    return result;
+    return AB_Dates.toInstant(d, minutes, zone);
   }
 
   // ---- Rules ----
 
   private String matchType(String value) {
     for (String t : types) {
-      if (t.equalsIgnoreCase(clean(value))) {
+      if (t.equalsIgnoreCase(AB_Dates.clean(value))) {
         return t;
       }
     }
@@ -460,7 +370,7 @@ public without sharing class AB_Calendar {
   }
 
   private Boolean isWorkingDay(Date d) {
-    return workingDays.contains(weekday(d).toLowerCase());
+    return workingDays.contains(AB_Dates.weekday(d).toLowerCase());
   }
 
   private String timeProblem(Datetime startAt) {
@@ -480,7 +390,7 @@ public without sharing class AB_Calendar {
 
   private void checkOpen(Datetime startAt) {
     String problem = timeProblem(startAt);
-    Integer m = parseMinutes(startAt.format('HH:mm', zone.getID()));
+    Integer m = AB_Dates.parseMinutes(startAt.format('HH:mm', zone.getID()));
     if (
       problem == null &&
       (!isWorkingDay(localDate(startAt)) ||

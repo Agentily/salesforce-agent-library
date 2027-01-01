@@ -60,6 +60,11 @@ public without sharing class BL_PrepareDispute {
     public String summary;
   }
 
+  /**
+   * Check a billing dispute for the verified customer and return the text to confirm. Saves nothing.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='BL Prepare Dispute'
     description='Check a billing dispute for the verified customer and return the text to confirm. Saves nothing.'
@@ -93,6 +98,7 @@ public without sharing class BL_PrepareDispute {
     return out;
   }
 
+  /** Checks a dispute without saving. Throws BillingException with a message for the customer. */
   public static Dispute check(
     String contactId,
     String invoiceRef,

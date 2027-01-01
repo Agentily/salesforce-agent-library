@@ -50,6 +50,11 @@ public without sharing class RT_OpenReturn {
     public String errorMessage;
   }
 
+  /**
+   * Open a return request for the verified contact. Only after a clear yes.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Open My Return'
     description='Open a return request for the verified contact. Only after a clear yes.'

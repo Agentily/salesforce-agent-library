@@ -1,3 +1,4 @@
+/** Sample weather source for CheckWeather. */
 public with sharing class WeatherService {
   /**
    * Gets the weather at Example Resort for the provided date.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>SAMPLE: Printer not printing</label>
+<protected>false</protected>
+<values><field>Topic__c</field><value
+      xsi:type="xsd:string"
+    >Printer not printing</value></values>
+<values><field>Symptoms__c</field><value
+      xsi:type="xsd:string"
+    >print job stuck, nothing comes out</value></values>
+<values><field>Steps__c</field><value
+      xsi:type="xsd:string"
+    >Check that the printer is on and shows no paper or ink message.
+Cancel the waiting print jobs, then print one page again.
+Turn the printer off, wait ten seconds, and turn it on again.</value></values>
+<values><field>Active__c</field><value
+      xsi:type="xsd:boolean"
+    >true</value></values>
+</CustomMetadata>

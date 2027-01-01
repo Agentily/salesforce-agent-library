@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Currency_Code__c</fullName><label>Currency Code</label><description
+  >Three-letter currency of the promise, for example USD. A text field, so that it works in orgs with one currency too.</description><type
+  >Text</type><length>3</length><required>true</required></CustomField>

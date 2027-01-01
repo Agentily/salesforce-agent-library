@@ -38,6 +38,11 @@ public with sharing class AA_UserAccess {
   private class AccessException extends Exception {
   }
 
+  /**
+   * Explain a user's access and where it comes from. Needs View Setup and Manage Users.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Explain User Access'
     description='Explain a user\'s access and where it comes from. Needs View Setup and Manage Users.'
@@ -56,7 +61,7 @@ public with sharing class AA_UserAccess {
       } catch (Exception e) {
         res.isSuccess = false;
         res.accessSummary = '';
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
@@ -343,5 +348,16 @@ public with sharing class AA_UserAccess {
       );
     }
     return lines;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof AccessException) {
+      return e.getMessage();
+    }
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

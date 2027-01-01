@@ -44,6 +44,11 @@ public with sharing class DQ_Remediate {
     public String errorMessage;
   }
 
+  /**
+   * Set a single field to a new value on a single record.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='DQ Remediate'
     description='Set a single field to a new value on a single record (write; requires prior user confirmation)'
@@ -127,7 +132,7 @@ public with sharing class DQ_Remediate {
       res.isSuccess = true;
     } catch (Exception e) {
       res.isSuccess = false;
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
     }
     return res;
   }
@@ -162,5 +167,16 @@ public with sharing class DQ_Remediate {
     }
     // string, textarea, picklist, url, phone, email, reference, etc.
     return val;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    if (e instanceof TypeException || e instanceof StringException) {
+      return 'The value or record Id has the wrong format.';
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

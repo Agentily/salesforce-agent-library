@@ -38,6 +38,11 @@ public with sharing class DQ_DuplicateScan {
     public String errorMessage;
   }
 
+  /**
+   * Scan an object for groups of likely duplicate records.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='DQ Duplicate Scan'
     description='Scan an object for groups of likely duplicate records'
@@ -128,8 +133,13 @@ public with sharing class DQ_DuplicateScan {
       res.isSuccess = true;
     } catch (Exception e) {
       res.isSuccess = false;
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
     }
     return res;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

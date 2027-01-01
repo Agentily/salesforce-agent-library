@@ -15,12 +15,14 @@ system:
         welcome: "Hi! I'm a virtual billing assistant (AI). I can explain your charges and balance, or open a dispute. To get started, could you share the email address on your account? Please don't share card or bank details here."
         error: "Something went wrong. Please try again."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     agent_label: "Billing Help"
     developer_name: "Billing_Help"
     agent_type: "AgentforceServiceAgent"
     description: "Customer service agent that verifies a customer by email code, then explains their own charges and balance and opens a billing dispute once they confirm. Never takes payments or promises credits."
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
 
 variables:
     contact_email: mutable string = ""
@@ -115,9 +117,6 @@ connection messaging:
     escalation_message: "One moment please — I'm transferring you to a human support agent who can assist you further."
 
 language:
-    default_locale: "en_US"
-    additional_locales: ""
-    all_additional_locales: False
     adaptive: True
 
 start_agent verification_gate:

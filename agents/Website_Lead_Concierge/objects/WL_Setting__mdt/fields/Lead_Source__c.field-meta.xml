@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Source__c</fullName>
+    <description>Lead Source of new leads.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Lead Source</label>
+    <length>40</length>
+    <type>Text</type>
+</CustomField>

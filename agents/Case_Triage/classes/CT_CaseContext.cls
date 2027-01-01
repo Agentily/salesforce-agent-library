@@ -67,6 +67,11 @@ public with sharing class CT_CaseContext {
     public String errorMessage = '';
   }
 
+  /**
+   * Fetch one case, its possible duplicates and the allowed triage values.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CT Case Context'
     description='Fetch one case, its possible duplicates and the allowed triage values'
@@ -92,7 +97,7 @@ public with sharing class CT_CaseContext {
         }
       } catch (Exception e) {
         res.isSuccess = false;
-        res.errorMessage = 'The case could not be read: ' + e.getMessage();
+        res.errorMessage = 'The case could not be read: ' + safeMessage(e);
       }
       out.add(res);
     }
@@ -289,5 +294,10 @@ public with sharing class CT_CaseContext {
 
   private static String orNone(String value) {
     return String.isBlank(value) ? 'not set' : value;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

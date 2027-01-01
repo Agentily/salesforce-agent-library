@@ -49,6 +49,11 @@ public with sharing class CX_FindOffer {
     public String offerText;
   }
 
+  /**
+   * Find the one approved offer that fits a cancellation reason.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CX Find Offer'
     description='Find the one approved offer that fits a cancellation reason (read-only)'

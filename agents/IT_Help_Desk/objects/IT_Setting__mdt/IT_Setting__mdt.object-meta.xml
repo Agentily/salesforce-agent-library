@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>IT Help Desk Setting</label>
+<pluralLabel>IT Help Desk Settings</pluralLabel>
+<description
+  >Contacts and routing for the IT Help Desk agent. Edit the Default record.</description>
+<visibility>Public</visibility>
+</CustomObject>

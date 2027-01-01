@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>IT_Contact__c</fullName>
+<label>IT Contact</label>
+<description
+  >How employees reach IT. The agent shows this text as written.</description>
+<inlineHelpText
+  >How employees reach IT. The agent shows this text as written.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Text</type><length>255</length><required>false</required>
+</CustomField>

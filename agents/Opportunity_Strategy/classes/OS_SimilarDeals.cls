@@ -30,6 +30,11 @@ public with sharing class OS_SimilarDeals {
     )
     public String errorMessage;
   }
+  /**
+   * Find comparable ClosedWon opportunities with a similar profile.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Similar Won Deals'
     description='Find comparable ClosedWon opportunities with a similar profile'
@@ -66,7 +71,7 @@ public with sharing class OS_SimilarDeals {
       res.isSuccess = true;
     } catch (Exception e) {
       res.isSuccess = false;
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
       res.matchCount = '0';
       res.similarDealsSummary = '';
     }
@@ -142,5 +147,10 @@ public with sharing class OS_SimilarDeals {
       lines.add(o.Name + ' — ' + acct + ' — ' + amt + ' — ' + close);
     }
     return String.join(lines, '\n');
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

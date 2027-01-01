@@ -57,7 +57,11 @@ public with sharing class IssueClassifier {
    * @description Input class for issue classification
    */
   public class IssueRequest {
-    @InvocableVariable(required=true)
+    @InvocableVariable(
+      label='Issue Description'
+      description='The problem in the words of the customer'
+      required=true
+    )
     public String issueDescription;
   }
 
@@ -65,9 +69,12 @@ public with sharing class IssueClassifier {
    * @description Result class for issue classification
    */
   public class IssueResult {
-    @InvocableVariable
+    @InvocableVariable(
+      label='Issue Type'
+      description='account, technical, billing or product'
+    )
     public String issueType;
-    @InvocableVariable
+    @InvocableVariable(label='Priority' description='medium or high')
     public String priority;
   }
 }

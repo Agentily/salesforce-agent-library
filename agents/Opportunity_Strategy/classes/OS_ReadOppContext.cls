@@ -30,6 +30,11 @@ public with sharing class OS_ReadOppContext {
     )
     public String errorMessage;
   }
+  /**
+   * Read an Opportunity plus its recent activity and return a compact deal context.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Read Opportunity Context'
     description='Read an Opportunity plus its recent activity and return a compact deal context'
@@ -97,7 +102,7 @@ public with sharing class OS_ReadOppContext {
         res.isSuccess = true;
       } catch (Exception e) {
         res.isSuccess = false;
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
         if (res.context == null) {
           res.context = 'Unable to build context for Id ' + r.opportunityId;
         }
@@ -193,5 +198,10 @@ public with sharing class OS_ReadOppContext {
       return '';
     }
     return v.length() > max ? v.substring(0, max) : v;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

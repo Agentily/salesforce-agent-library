@@ -1,8 +1,10 @@
 /** Turns a case Id or case number into the Id of a case the user can see. */
 public with sharing class SR_CaseFinder {
+  /** Message is safe to show the user. */
   public class CaseException extends Exception {
   }
 
+  /** Finds the case. Throws CaseException when there is none the user can see. */
   public static Id find(String caseRef) {
     String ref = caseRef == null ? '' : caseRef.trim().removeStart('#').trim();
     if (ref == '') {

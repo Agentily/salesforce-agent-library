@@ -36,7 +36,7 @@ Built-in action `escalate_to_human` uses `@utils.escalate` and needs no backing 
 ## External Dependencies
 
 - **Agent user** — an active user with the **Einstein Agent** license set as
-  `config.default_agent_user` (ships with the placeholder
+  `access.default_agent_user` (ships with the placeholder
   `__AGENT_USER_PLACEHOLDER__`). Required for an `AgentforceServiceAgent`.
 - **Messaging channel** — a Messaging (e.g. Messaging for In-App/Web) channel
   wired to the published bot for runtime sessions; the agent reads
@@ -66,7 +66,7 @@ Deploy only to a non-production sandbox, scratch, or dev org.
 
 1. **Set the agent user** — replace `__AGENT_USER_PLACEHOLDER__` in
    `aiAuthoringBundles/Case_Resolution_Agent/Case_Resolution_Agent.agent`
-   (`config.default_agent_user`) with a real active user that holds the
+   (`access.default_agent_user`) with a real active user that holds the
    **Einstein Agent** license, then re-publish.
 2. **Assign the permission set** —
    `sf org assign permset -n Case_Resolution_Agent_Access` to the agent user so it

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Min_Notice_Hours__c</fullName>
+    <description>How many hours ahead a meeting must be.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Minimum Notice (Hours)</label>
+    <precision>5</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

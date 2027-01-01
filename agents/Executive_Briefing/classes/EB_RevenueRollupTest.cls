@@ -47,20 +47,20 @@ private class EB_RevenueRollupTest {
     Test.stopTest();
 
     EB_RevenueRollup.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.revenueSummary.contains('Umbrella Inc'),
       'Summary should contain the Account name'
     );
-    System.assert(
+    Assert.isTrue(
       res.revenueSummary.contains('Big Open Deal'),
       'Largest open opp should be listed'
     );
-    System.assert(
+    Assert.isTrue(
       res.revenueSummary.contains('Won this year'),
       'Summary should mention won-this-year'
     );
-    System.assert(
+    Assert.isTrue(
       res.revenueSummary.contains('Lost opportunities: 1'),
       'Summary should report one lost opportunity'
     );
@@ -81,8 +81,8 @@ private class EB_RevenueRollupTest {
     Test.stopTest();
 
     EB_RevenueRollup.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.revenueSummary.contains('none on record'),
       'Summary should note no open opps'
     );
@@ -105,8 +105,8 @@ private class EB_RevenueRollupTest {
     Test.stopTest();
 
     EB_RevenueRollup.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage != null && res.errorMessage.contains('not found'),
       'Expected not-found error message'
     );
@@ -123,6 +123,6 @@ private class EB_RevenueRollupTest {
     );
     Test.stopTest();
 
-    System.assertEquals(false, results[0].isSuccess, 'Expected failure');
+    Assert.areEqual(false, results[0].isSuccess, 'Expected failure');
   }
 }

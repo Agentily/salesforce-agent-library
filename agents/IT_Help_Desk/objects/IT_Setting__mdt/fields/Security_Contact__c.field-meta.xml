@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Security_Contact__c</fullName>
+<label>Security Contact</label>
+<description
+  >Who to contact at once about a suspected security incident. The agent shows this text as written.</description>
+<inlineHelpText
+  >Who to contact at once about a suspected security incident. The agent shows this text as written.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Text</type><length>255</length><required>false</required>
+</CustomField>

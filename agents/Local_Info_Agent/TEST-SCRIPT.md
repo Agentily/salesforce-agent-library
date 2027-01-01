@@ -10,7 +10,7 @@ note), **escalation** (hand off to a human), and the **off_topic** /
 - Target org: non-production sandbox / scratch / dev-ed (never a customer org).
 - Agentforce / Einstein enabled. `config.agent_type` is **not declared**, so the
   agent uses the default **Service agent** type (`AgentforceServiceAgent`); it
-  needs an active **agent user** set as `config.default_agent_user` and a
+  needs an active **agent user** set as `access.default_agent_user` and a
   **Messaging channel** for a real session.
 - Permission set assigned to the agent user (grants the three Apex classes and
   the `RunFlow` permission):

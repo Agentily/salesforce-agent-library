@@ -182,7 +182,11 @@ private class HR_LeaveTest {
   private static User newUser(String alias) {
     String unique = alias + Crypto.getRandomInteger() + '@hrleave.example.com';
     return new User(
-      ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User']
+      ProfileId = [
+        SELECT Id
+        FROM Profile
+        WHERE Name = 'Minimum Access - Salesforce'
+      ]
       .Id,
       Username = unique,
       Email = unique,

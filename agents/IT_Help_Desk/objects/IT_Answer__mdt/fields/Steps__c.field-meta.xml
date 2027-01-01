@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Steps__c</fullName>
+<label>Steps</label>
+<description
+  >Approved steps, one per line, in order. The agent gives one at a time.</description>
+<inlineHelpText
+  >Approved steps, one per line, in order. The agent gives one at a time.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>LongTextArea</type><length>10000</length><visibleLines>10</visibleLines>
+</CustomField>

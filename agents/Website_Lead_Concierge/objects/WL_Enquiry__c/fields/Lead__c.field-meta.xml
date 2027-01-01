@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead__c</fullName>
+    <description
+  >The lead created from this conversation. Blank if a rule blocked it.</description>
+    <label>Lead</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Lead</referenceTo>
+    <relationshipLabel>Website Enquiries</relationshipLabel>
+    <relationshipName>Website_Enquiries</relationshipName>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Leads_Per_Day__c</fullName>
+    <description
+  >How many leads the agent can create in any 24 hours. Blank or 0 means none.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Maximum Leads Per Day</label>
+    <precision>5</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

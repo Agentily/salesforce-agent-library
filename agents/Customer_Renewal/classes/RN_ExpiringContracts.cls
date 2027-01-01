@@ -30,6 +30,11 @@ public with sharing class RN_ExpiringContracts {
     )
     public String errorMessage;
   }
+  /**
+   * Find contracts expiring within a window.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Expiring Contracts'
     description='Find contracts expiring within a window'

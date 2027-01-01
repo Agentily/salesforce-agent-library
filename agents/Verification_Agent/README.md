@@ -44,7 +44,7 @@ sf agent publish authoring-bundle --api-name Verification_Agent -o <your-org-ali
 
 ## Post-Deploy Configuration
 
-1. Set `default_agent_user` in the agent config to a valid service-agent user
+1. Set `access.default_agent_user` in the agent script to a valid service-agent user
    for your org (replace `__AGENT_USER_PLACEHOLDER__`) before deploying.
 2. Assign the `Verification_Agent_Access` permission set to the agent user so the
    flows can read/write the verification fields.

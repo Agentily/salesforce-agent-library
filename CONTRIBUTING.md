@@ -45,6 +45,9 @@ Only include the type folders your agent actually needs, but everything the
 agent references **must** resolve from inside the folder or be declared as an
 external dependency.
 
+Follow Salesforce's [`sf-skills`](https://github.com/forcedotcom/sf-skills)
+guidance. Our rules here win where they are stricter.
+
 Before you write the Agent Script, read
 [Design patterns](docs/DESIGN-PATTERNS.md). It covers verifying customers,
 confirming before saving, and reporting only what an action returned.

@@ -12,12 +12,14 @@ system:
         welcome: "Hi! I'm a virtual returns assistant (AI). To get started, could you share the email address on your account?"
         error: "Something went wrong. Please try again."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     agent_label: "Returns and Refunds"
     developer_name: "Returns_Refunds"
     agent_type: "AgentforceServiceAgent"
     description: "Customer service agent that verifies the customer by emailed code, checks whether a product can be returned, opens a return request after a clear yes, and reports the status of the customer's own returns. A person decides on every refund."
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
 
 variables:
     contact_email: mutable string = ""
@@ -133,9 +135,6 @@ connection messaging:
     escalation_message: "One moment please — I'm transferring you to a human support agent who can assist you further."
 
 language:
-    default_locale: "en_US"
-    additional_locales: ""
-    all_additional_locales: False
     adaptive: True
 
 start_agent verification_gate:

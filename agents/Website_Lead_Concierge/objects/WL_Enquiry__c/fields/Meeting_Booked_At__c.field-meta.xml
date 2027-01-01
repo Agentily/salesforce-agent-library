@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Meeting_Booked_At__c</fullName>
+    <description
+  >When the meeting was booked. Used for the daily limit.</description>
+    <label>Meeting Booked At</label>
+    <type>DateTime</type>
+</CustomField>

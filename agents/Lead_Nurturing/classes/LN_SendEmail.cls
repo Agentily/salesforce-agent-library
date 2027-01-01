@@ -37,26 +37,34 @@ public with sharing class LN_SendEmail {
     public String errorMessage;
   }
 
+  /**
+   * Send an approved email to the Lead and log it as an activity.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Send Lead Email'
     description='Send an approved email to the Lead and log it as an activity'
   )
   public static List<Result> execute(List<Request> requests) {
-    Set<String> ids = new Set<String>();
+    Set<Id> ids = new Set<Id>();
     for (Request r : requests) {
-      ids.add(r.leadId);
+      ids.add(LN_LeadIds.parse(r.leadId));
     }
+    ids.remove(null);
     List<Result> out = new List<Result>();
-    Map<Id, Lead> leads;
+    Map<Id, Lead> leads = new Map<Id, Lead>();
     try {
-      leads = new Map<Id, Lead>(
-        [
-          SELECT Id, Email, HasOptedOutOfEmail
-          FROM Lead
-          WHERE Id IN :ids
-          WITH USER_MODE
-        ]
-      );
+      if (!ids.isEmpty()) {
+        leads.putAll(
+          [
+            SELECT Id, Email, HasOptedOutOfEmail
+            FROM Lead
+            WHERE Id IN :ids
+            WITH USER_MODE
+          ]
+        );
+      }
     } catch (Exception e) {
       // Fail closed: if opt-out cannot be read, do not email anyone.
       for (Request r : requests) {
@@ -64,7 +72,7 @@ public with sharing class LN_SendEmail {
         res.isSuccess = false;
         res.errorMessage =
           'Nothing was sent, because the email opt-out setting could not be checked: ' +
-          e.getMessage();
+          safeMessage(e);
         out.add(res);
       }
       return out;
@@ -75,17 +83,9 @@ public with sharing class LN_SendEmail {
       Result res = new Result();
       res.isSuccess = false;
       out.add(res);
-      Lead ld;
-      for (Lead candidate : leads.values()) {
-        if (
-          r.leadId != null &&
-          String.valueOf(candidate.Id).startsWith(r.leadId.left(15))
-        ) {
-          ld = candidate;
-        }
-      }
+      Lead ld = leads.get(LN_LeadIds.parse(r.leadId));
       if (ld == null) {
-        res.errorMessage = 'Lead not found: ' + r.leadId;
+        res.errorMessage = LN_LeadIds.notFound(r.leadId);
       } else if (ld.HasOptedOutOfEmail) {
         res.errorMessage = 'This lead has opted out of email. Nothing was sent.';
       } else if (String.isBlank(ld.Email)) {
@@ -116,7 +116,7 @@ public with sharing class LN_SendEmail {
         }
       } catch (Exception e) {
         for (Result res : pending) {
-          res.errorMessage = 'Email could not be sent: ' + e.getMessage();
+          res.errorMessage = 'Email could not be sent: ' + safeMessage(e);
         }
       }
     }
@@ -129,5 +129,13 @@ public with sharing class LN_SendEmail {
       Pattern.compile('(?i)\\[[^\\]]*\\bname\\b[^\\]]*\\]')
         .matcher(text)
         .find();
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof EmailException && ((EmailException) e).getNumDml() > 0) {
+      return ((EmailException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

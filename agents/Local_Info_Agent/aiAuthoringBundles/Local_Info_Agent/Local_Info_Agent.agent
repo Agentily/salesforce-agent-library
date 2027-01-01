@@ -4,12 +4,14 @@ system:
         welcome: "Hi, I'm an AI assistant for Example Resort. How can I help you today?"
         error: "Sorry, it looks like something has gone wrong."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     developer_name: "Local_Info_Agent"
     agent_label: "Local Info Agent"
     description: "A next-gen agent for Example Resort that provides local weather updates and helps guests with resort facility hours."
     agent_type: "AgentforceServiceAgent"
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
 
 variables:
     reservation_required: mutable boolean = False

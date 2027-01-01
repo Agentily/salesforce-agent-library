@@ -44,6 +44,11 @@ public with sharing class HR_CheckLeave {
     public String errorMessage = '';
   }
 
+  /**
+   * Check the type and dates of a leave request without saving anything.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Check Leave Request'
     description='Check the type and dates of a leave request without saving anything'

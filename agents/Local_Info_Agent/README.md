@@ -36,7 +36,7 @@ No custom objects or fields are required — the weather service is self-contain
 
 ## External Dependencies
 
-- **Agent user** — an active user set as `config.default_agent_user`
+- **Agent user** — an active user set as `access.default_agent_user`
   (ships with the placeholder `__AGENT_USER_PLACEHOLDER__`).
 - **Messaging channel** — a Messaging channel wired to the published bot for
   runtime sessions.

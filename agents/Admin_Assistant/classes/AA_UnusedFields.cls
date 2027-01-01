@@ -29,6 +29,11 @@ public with sharing class AA_UnusedFields {
   private class FieldException extends Exception {
   }
 
+  /**
+   * Find custom fields with few or no values in recent records. Needs View Setup and Customize Application.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Unused Fields'
     description='Find custom fields with few or no values in recent records. Needs View Setup and Customize Application.'
@@ -52,7 +57,7 @@ public with sharing class AA_UnusedFields {
       } catch (Exception e) {
         res.isSuccess = false;
         res.fieldSummary = '';
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
@@ -202,5 +207,13 @@ public with sharing class AA_UnusedFields {
       );
     }
     return String.join(lines, '\n');
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof FieldException) {
+      return e.getMessage();
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

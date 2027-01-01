@@ -16,13 +16,13 @@ private class DQ_RemediateTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     DQ_Remediate.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals(null, res.errorMessage, 'No error expected');
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(null, res.errorMessage, 'No error expected');
 
     Account reloaded = [SELECT Industry FROM Account WHERE Id = :acc.Id];
-    System.assertEquals(
+    Assert.areEqual(
       'Technology',
       reloaded.Industry,
       'Field should have been updated'
@@ -46,13 +46,13 @@ private class DQ_RemediateTest {
     Test.stopTest();
 
     DQ_Remediate.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
     Account reloaded = [
       SELECT NumberOfEmployees
       FROM Account
       WHERE Id = :acc.Id
     ];
-    System.assertEquals(250, reloaded.NumberOfEmployees, 'Numeric coercion');
+    Assert.areEqual(250, reloaded.NumberOfEmployees, 'Numeric coercion');
   }
 
   @isTest
@@ -69,8 +69,8 @@ private class DQ_RemediateTest {
     Test.stopTest();
 
     DQ_Remediate.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage.contains('required'),
       'Expected required-fields error'
     );
@@ -93,8 +93,8 @@ private class DQ_RemediateTest {
     Test.stopTest();
 
     DQ_Remediate.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage.contains('not found'),
       'Expected field-not-found error'
     );
@@ -114,8 +114,8 @@ private class DQ_RemediateTest {
     Test.stopTest();
 
     DQ_Remediate.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage.contains('Invalid record id'),
       'Expected invalid-id error'
     );
@@ -137,5 +137,57 @@ private class DQ_RemediateTest {
       'Leave me alone',
       [SELECT Subject FROM Case WHERE Id = :c.Id].Subject
     );
+  }
+
+  @isTest
+  static void shouldExplainFormat_WhenValueIsNotANumber() {
+    Account acct = new Account(Name = 'Format Test');
+    insert acct;
+
+    DQ_Remediate.Result result = remediate(
+      acct.Id,
+      'NumberOfEmployees',
+      'many'
+    );
+
+    Assert.areEqual(false, result.isSuccess, 'Text is not a number');
+    Assert.areEqual(
+      'The value or record Id has the wrong format.',
+      result.errorMessage,
+      'The message should explain the problem'
+    );
+    Assert.isNull(
+      [SELECT NumberOfEmployees FROM Account WHERE Id = :acct.Id]
+      .NumberOfEmployees,
+      'Nothing should be saved'
+    );
+  }
+
+  @isTest
+  static void shouldShowSaveError_WhenRecordNoLongerExists() {
+    Account acct = new Account(Name = 'Deleted Test');
+    insert acct;
+    Id accountId = acct.Id;
+    delete acct;
+
+    DQ_Remediate.Result result = remediate(accountId, 'Industry', 'Energy');
+
+    Assert.areEqual(false, result.isSuccess, 'A deleted record cannot change');
+    Assert.isTrue(
+      result.errorMessage.containsIgnoreCase('deleted'),
+      'Salesforce explains why it was not saved: ' + result.errorMessage
+    );
+  }
+
+  private static DQ_Remediate.Result remediate(
+    Id recordId,
+    String fieldName,
+    String newValue
+  ) {
+    DQ_Remediate.Request request = new DQ_Remediate.Request();
+    request.recordId = recordId;
+    request.fieldName = fieldName;
+    request.newValue = newValue;
+    return DQ_Remediate.execute(new List<DQ_Remediate.Request>{ request })[0];
   }
 }

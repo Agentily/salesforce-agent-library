@@ -3,6 +3,11 @@
  * Checks a booking, move or cancellation and describes it. Saves nothing.
  */
 public with sharing class AB_CheckChange {
+  /**
+   * Check a booking, move or cancellation for the verified contact without saving it.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Check Appointment Change'
     description='Check a booking, move or cancellation for the verified contact without saving it'

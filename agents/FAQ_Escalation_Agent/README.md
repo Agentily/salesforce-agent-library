@@ -53,7 +53,7 @@ non-production sandbox, scratch, or dev org.
 > its `faq_handler` subagent. Replace every `[BRACKETED]` value there. Until you
 > do, it says it doesn't have the information and offers a person.
 
-1. **Set the agent user** — edit `config.default_agent_user` in
+1. **Set the agent user** — edit `access.default_agent_user` in
    `FAQ_Escalation_Agent.agent` to a real active user in the target org
    (the template ships the placeholder `__AGENT_USER_PLACEHOLDER__`), then
    re-publish.

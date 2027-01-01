@@ -67,6 +67,11 @@ public with sharing class CX_FindItem {
     public String openRequest;
   }
 
+  /**
+   * List the verified customer's items or find the one to cancel.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CX Find Item'
     description='List the verified customer\'s items or find the one to cancel (read-only)'

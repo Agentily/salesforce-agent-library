@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Meetings_Per_Day__c</fullName>
+    <description
+  >How many meetings the agent can book in any 24 hours. Blank or 0 means none.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Maximum Meetings Per Day</label>
+    <precision>5</precision>
+    <scale>0</scale>
+    <type>Number</type>
+</CustomField>

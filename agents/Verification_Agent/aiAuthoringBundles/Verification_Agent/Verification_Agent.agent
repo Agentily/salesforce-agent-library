@@ -10,12 +10,14 @@ system:
         welcome: "Hi! I'm a virtual support assistant (AI). To get started, could you share the email address on your account?"
         error: "Something went wrong. Please try again."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     agent_label: "Verification Agent"
     developer_name: "Verification_Agent"
     agent_type: "AgentforceServiceAgent"
     description: "Customer service agent that verifies a customer's identity via email OTP as the mandatory first step of every session. Full service assistance is available only after a successful OTP challenge."
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
 
 variables:
     contact_email: mutable string = ""

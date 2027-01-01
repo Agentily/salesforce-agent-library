@@ -33,7 +33,7 @@ Flows, custom fields, and action chaining.
 
 ## External Dependencies
 
-- **Agent user** — an active user set as `config.default_agent_user`
+- **Agent user** — an active user set as `access.default_agent_user`
   (ships with the placeholder `__AGENT_USER_PLACEHOLDER__`).
 - **Messaging channel** — wired to the published bot for runtime sessions.
 - **Einstein / Agentforce licenses** enabled in the org.

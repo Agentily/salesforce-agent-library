@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Consent_Text__c</fullName>
+    <description
+  >Wording shown to the visitor before details are saved. While it is blank, no contact details are collected.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Consent Text</label>
+    <length>2000</length>
+    <visibleLines>4</visibleLines>
+    <type>LongTextArea</type>
+</CustomField>

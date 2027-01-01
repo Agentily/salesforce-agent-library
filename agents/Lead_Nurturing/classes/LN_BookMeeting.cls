@@ -31,6 +31,11 @@ public with sharing class LN_BookMeeting {
     public String errorMessage;
   }
 
+  /**
+   * Create a 30-minute calendar Event with the Lead. Does not email an invitation.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Book Meeting'
     description='Create a 30-minute calendar Event with the Lead. Does not email an invitation.'
@@ -43,6 +48,11 @@ public with sharing class LN_BookMeeting {
       Result res = new Result();
       res.isSuccess = false;
       out.add(res);
+      Id leadId = LN_LeadIds.parse(r.leadId);
+      if (leadId == null) {
+        res.errorMessage = LN_LeadIds.notFound(r.leadId);
+        continue;
+      }
       Datetime startAt;
       try {
         String v = r.startTime.trim().replace('T', ' ');
@@ -57,7 +67,7 @@ public with sharing class LN_BookMeeting {
       }
       events.add(
         new Event(
-          WhoId = r.leadId,
+          WhoId = leadId,
           Subject = 'Meeting',
           StartDateTime = startAt,
           DurationInMinutes = 30

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>IT_Ticket_Type__c</fullName>
+<label>IT Ticket Type</label>
+<description
+  >Marks an IT ticket logged by the IT Help Desk agent: IT problem, Access request or Security incident. Blank on every other case.</description>
+<inlineHelpText
+  >Marks an IT ticket logged by the IT Help Desk agent: IT problem, Access request or Security incident. Blank on every other case.</inlineHelpText>
+<type>Text</type><length>40</length><required>false</required><externalId
+  >false</externalId><unique>false</unique>
+</CustomField>

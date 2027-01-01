@@ -11,7 +11,7 @@ backing tools are `@utils.transition` and `@utils.escalate`.
 - Agentforce / Einstein enabled. `config.agent_type` is **not declared**, so the
   agent uses the default **Service agent** type (`AgentforceServiceAgent`); it
   also uses linked `@MessagingSession` / `@MessagingEndUser` variables. It needs
-  an active **agent user** set as `config.default_agent_user` and, for a real
+  an active **agent user** set as `access.default_agent_user` and, for a real
   session, a **Messaging channel** wired to the published bot.
 - No custom fields, objects, Knowledge, Flows, or Apex — the agent deploys and
   runs as-is.

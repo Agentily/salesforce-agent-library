@@ -20,7 +20,7 @@ private class RN_ExpiringContractsTest {
       FROM Contract
       WHERE Id = :c.Id
     ];
-    System.assertNotEquals(
+    Assert.areNotEqual(
       null,
       requeried.EndDate,
       'EndDate should be auto-derived'
@@ -35,14 +35,14 @@ private class RN_ExpiringContractsTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     RN_ExpiringContracts.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.isTrue(
       String.isNotBlank(res.contractsSummary),
       'Summary should not be blank'
     );
-    System.assert(res.matchCount.isNumeric(), 'matchCount should be numeric');
+    Assert.isTrue(res.matchCount.isNumeric(), 'matchCount should be numeric');
   }
 
   @isTest
@@ -57,9 +57,9 @@ private class RN_ExpiringContractsTest {
     Test.stopTest();
 
     RN_ExpiringContracts.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed with default');
-    System.assert(res.matchCount.isNumeric(), 'matchCount should be numeric');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed with default');
+    Assert.isTrue(res.matchCount.isNumeric(), 'matchCount should be numeric');
+    Assert.isTrue(
       String.isNotBlank(res.contractsSummary),
       'Summary should not be blank'
     );
@@ -77,11 +77,11 @@ private class RN_ExpiringContractsTest {
     Test.stopTest();
 
     RN_ExpiringContracts.Result res = results[0];
-    System.assertEquals(
+    Assert.areEqual(
       true,
       res.isSuccess,
       'Should succeed and fall back to default'
     );
-    System.assert(res.matchCount.isNumeric(), 'matchCount should be numeric');
+    Assert.isTrue(res.matchCount.isNumeric(), 'matchCount should be numeric');
   }
 }

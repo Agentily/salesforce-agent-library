@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Active__c</fullName>
+<label>Active</label>
+<description>Only active answers are used.</description>
+<inlineHelpText>Only active answers are used.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Checkbox</type><defaultValue>false</defaultValue>
+</CustomField>

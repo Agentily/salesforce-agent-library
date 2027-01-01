@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Collections Amount Band</label><pluralLabel
+  >Collections Amount Bands</pluralLabel><description
+  >Amounts from which the Collections_Assistant agent treats an overdue total as medium or high when it ranks accounts. One record for each currency, named with its code, and a Default record for all others.</description><visibility
+  >Public</visibility></CustomObject>

@@ -67,11 +67,13 @@ public with sharing class HR_LeaveRules {
     return l;
   }
 
+  /** Date for the employee, such as Mon 5 Jan 2026. */
   public static String pretty(Date d) {
     return Datetime.newInstance(d, Time.newInstance(12, 0, 0, 0))
       .format('EEE d MMM yyyy');
   }
 
+  /** Date as yyyy-MM-dd. */
   public static String iso(Date d) {
     return Datetime.newInstance(d, Time.newInstance(12, 0, 0, 0))
       .format('yyyy-MM-dd');

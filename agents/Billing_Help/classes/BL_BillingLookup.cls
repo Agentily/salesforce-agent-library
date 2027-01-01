@@ -40,6 +40,11 @@ public without sharing class BL_BillingLookup {
     public String errorMessage;
   }
 
+  /**
+   * Return the verified customer's balance and invoices, or explain one of their invoices.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='BL Look Up Billing'
     description='Return the verified customer\'s balance and invoices, or explain one of their invoices'

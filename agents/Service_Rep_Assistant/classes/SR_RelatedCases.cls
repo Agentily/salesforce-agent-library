@@ -55,6 +55,11 @@ public with sharing class SR_RelatedCases {
     public String errorMessage;
   }
 
+  /**
+   * Find other cases from the same customer and similar closed cases.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Related Cases'
     description='Find other cases from the same customer and similar closed cases'
@@ -78,7 +83,7 @@ public with sharing class SR_RelatedCases {
           similarClosed(c);
         res.isSuccess = true;
       } catch (Exception e) {
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
@@ -157,5 +162,13 @@ public with sharing class SR_RelatedCases {
       );
     }
     return lines.isEmpty() ? '- none found' : String.join(lines, '\n');
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof SR_CaseFinder.CaseException) {
+      return e.getMessage();
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

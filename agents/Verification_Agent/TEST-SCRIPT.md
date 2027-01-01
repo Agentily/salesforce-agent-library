@@ -9,7 +9,7 @@ by name, assist, escalate to a human on request).
 - Target org: non-production sandbox / scratch / dev-ed (never a customer org).
 - Agentforce / Einstein enabled. This is a **Service agent**
   (`config.agent_type: "AgentforceServiceAgent"`). It needs an active
-  **agent user** set as `config.default_agent_user`, the permission set assigned
+  **agent user** set as `access.default_agent_user`, the permission set assigned
   to that user, and a Messaging channel for a real session:
   `sf org assign permset --name Verification_Agent_Access --on-behalf-of <agentUser>`
 - **Email deliverability** enabled — `send_otp` emails the 6-digit code.

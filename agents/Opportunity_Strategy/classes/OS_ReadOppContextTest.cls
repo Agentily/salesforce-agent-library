@@ -46,19 +46,19 @@ private class OS_ReadOppContextTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'Expected one result');
+    Assert.areEqual(1, results.size(), 'Expected one result');
     OS_ReadOppContext.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals(opp.Id, res.opportunityId, 'Id should be echoed');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(opp.Id, res.opportunityId, 'Id should be echoed');
+    Assert.isTrue(
       String.isNotBlank(res.context),
       'Context should not be blank'
     );
-    System.assert(
+    Assert.isTrue(
       res.context.contains('Acme Platform Deal'),
       'Context should contain the Opportunity name'
     );
-    System.assert(
+    Assert.isTrue(
       res.context.contains('Jane Buyer'),
       'Context should contain the stakeholder'
     );
@@ -84,11 +84,11 @@ private class OS_ReadOppContextTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'Expected one result');
+    Assert.areEqual(1, results.size(), 'Expected one result');
     OS_ReadOppContext.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assertEquals(deletedId, res.opportunityId, 'Id should be echoed');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.areEqual(deletedId, res.opportunityId, 'Id should be echoed');
+    Assert.isTrue(
       res.errorMessage != null && res.errorMessage.contains('not found'),
       'Expected not-found error message'
     );

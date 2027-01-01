@@ -26,6 +26,11 @@ public with sharing class AA_RiskyAccess {
     public String errorMessage;
   }
 
+  /**
+   * List active users with powerful permissions. Needs View Setup and Manage Users.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Risky Access'
     description='List active users with powerful permissions. Needs View Setup and Manage Users.'
@@ -39,7 +44,7 @@ public with sharing class AA_RiskyAccess {
     } catch (Exception e) {
       res.isSuccess = false;
       res.riskSummary = '';
-      res.errorMessage = e.getMessage();
+      res.errorMessage = safeMessage(e);
     }
     // The review takes no input, so every request gets the same answer.
     List<Result> out = new List<Result>();
@@ -135,5 +140,13 @@ public with sharing class AA_RiskyAccess {
       login +
       '\n- ' +
       String.join(lines, '\n- ');
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

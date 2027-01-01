@@ -18,11 +18,11 @@ private class DQ_DuplicateScanTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     DQ_DuplicateScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals('1', res.matchCount, 'Expected one duplicate group');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual('1', res.matchCount, 'Expected one duplicate group');
+    Assert.isTrue(
       res.duplicatesSummary.contains('Acme Corp'),
       'Summary should name the duplicate key'
     );
@@ -44,8 +44,8 @@ private class DQ_DuplicateScanTest {
     Test.stopTest();
 
     DQ_DuplicateScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.duplicatesSummary.contains('Account'),
       'Should have defaulted to Account'
     );
@@ -69,9 +69,9 @@ private class DQ_DuplicateScanTest {
     Test.stopTest();
 
     DQ_DuplicateScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals('1', res.matchCount, 'Expected one duplicate group');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual('1', res.matchCount, 'Expected one duplicate group');
+    Assert.isTrue(
       res.duplicatesSummary.contains('dup@example.com'),
       'Summary should name the duplicate email'
     );
@@ -94,9 +94,9 @@ private class DQ_DuplicateScanTest {
     Test.stopTest();
 
     DQ_DuplicateScan.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals('0', res.matchCount, 'Expected zero groups');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual('0', res.matchCount, 'Expected zero groups');
+    Assert.isTrue(
       res.duplicatesSummary.contains('No likely duplicates'),
       'Expected no-duplicates message'
     );
@@ -114,8 +114,8 @@ private class DQ_DuplicateScanTest {
     Test.stopTest();
 
     DQ_DuplicateScan.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.isTrue(
       res.errorMessage.contains('supports Account'),
       'Expected unsupported-object error'
     );

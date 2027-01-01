@@ -32,11 +32,11 @@ private class FR_StageDeltasTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'Expected one result');
+    Assert.areEqual(1, results.size(), 'Expected one result');
     FR_StageDeltas.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assertNotEquals(null, res.deltas, 'deltas should not be null');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.areNotEqual(null, res.deltas, 'deltas should not be null');
+    Assert.isTrue(
       res.deltas.contains('Closed Won'),
       'deltas should include closed-deal summary: ' + res.deltas
     );
@@ -62,8 +62,8 @@ private class FR_StageDeltasTest {
     Test.stopTest();
 
     FR_StageDeltas.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assertNotEquals(null, res.deltas, 'deltas should not be null');
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.areNotEqual(null, res.deltas, 'deltas should not be null');
   }
 
   @isTest

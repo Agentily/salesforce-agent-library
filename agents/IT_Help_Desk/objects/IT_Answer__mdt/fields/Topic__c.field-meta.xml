@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Topic__c</fullName>
+<label>Topic</label>
+<description>The problem this answer is for, in a few words.</description>
+<inlineHelpText>The problem this answer is for, in a few words.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Text</type><length>120</length><required>true</required>
+</CustomField>

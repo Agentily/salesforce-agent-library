@@ -6,6 +6,11 @@
  * invitation is sent.
  */
 public without sharing class AB_SaveChange {
+  /**
+   * Book, move or cancel an appointment for the verified contact after they confirmed.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Save Appointment Change'
     description='Book, move or cancel an appointment for the verified contact after they confirmed'

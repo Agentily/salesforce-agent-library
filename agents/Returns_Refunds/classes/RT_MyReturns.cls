@@ -42,6 +42,11 @@ public without sharing class RT_MyReturns {
     public String errorMessage;
   }
 
+  /**
+   * Show the status of return requests of the verified contact.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Get My Returns'
     description='Show the status of return requests of the verified contact'

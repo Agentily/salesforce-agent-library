@@ -58,6 +58,11 @@ public without sharing class RT_CheckReturn {
     public String errorMessage;
   }
 
+  /**
+   * Check whether a product of the verified contact can be returned.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Check My Return'
     description='Check whether a product of the verified contact can be returned'

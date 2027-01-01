@@ -30,10 +30,10 @@ private class FR_RepActivityTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'Expected one result');
+    Assert.areEqual(1, results.size(), 'Expected one result');
     FR_RepActivity.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       String.isNotBlank(res.activitySummary),
       'Expected a non-blank activity summary'
     );
@@ -49,8 +49,8 @@ private class FR_RepActivityTest {
     );
     Test.stopTest();
 
-    System.assertEquals(true, results[0].isSuccess, 'Expected success');
-    System.assertEquals(
+    Assert.areEqual(true, results[0].isSuccess, 'Expected success');
+    Assert.areEqual(
       'No open opportunities this period.',
       results[0].activitySummary,
       'Expected empty-period message'

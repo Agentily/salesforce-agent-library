@@ -99,25 +99,7 @@ private class LN_LeadActionsTest {
   @isTest
   static void scoreChangeWithoutAccessIsReported() {
     Id leadId = getLead('Active').Id;
-    Profile p = [
-      SELECT Id
-      FROM Profile
-      WHERE Name IN ('Chatter Free User', 'Standard User')
-      ORDER BY Name
-      LIMIT 1
-    ];
-    String unique = 'ln' + Datetime.now().getTime() + '@example.com';
-    User noAccess = new User(
-      ProfileId = p.Id,
-      LastName = 'NoAccess',
-      Alias = 'lnnoacc',
-      Email = unique,
-      Username = unique,
-      TimeZoneSidKey = 'GMT',
-      LocaleSidKey = 'en_US',
-      EmailEncodingKey = 'UTF-8',
-      LanguageLocaleKey = 'en_US'
-    );
+    User noAccess = newUserWithoutAccess();
     System.runAs(noAccess) {
       LN_RecalcScore.Request sc = new LN_RecalcScore.Request();
       sc.leadId = leadId;
@@ -305,5 +287,175 @@ private class LN_LeadActionsTest {
     )[0];
     Assert.isFalse(res.isSuccess);
     Assert.isTrue(res.errorMessage.contains('Lead not found'));
+  }
+
+  @isTest
+  static void shouldSayNotFoundAndSaveNothing_WhenIdIsNotALead() {
+    Integer tasksBefore = [SELECT COUNT() FROM Task];
+    List<String> messages = new List<String>();
+
+    Test.startTest();
+    LN_LookupLead.Request lookupLead = new LN_LookupLead.Request();
+    lookupLead.leadId = 'Not A Lead';
+    messages.add(
+      LN_LookupLead.execute(new List<LN_LookupLead.Request>{ lookupLead })[0]
+        .errorMessage
+    );
+    LN_SetLeadStatus.Request setLeadStatus = new LN_SetLeadStatus.Request();
+    setLeadStatus.leadId = 'Not A Lead';
+    messages.add(
+      LN_SetLeadStatus.execute(
+          new List<LN_SetLeadStatus.Request>{ setLeadStatus }
+        )[0]
+        .errorMessage
+    );
+    LN_SendEmail.Request sendEmail = new LN_SendEmail.Request();
+    sendEmail.leadId = 'Not A Lead';
+    messages.add(
+      LN_SendEmail.execute(new List<LN_SendEmail.Request>{ sendEmail })[0]
+        .errorMessage
+    );
+    LN_FetchActivities.Request fetchActivities = new LN_FetchActivities.Request();
+    fetchActivities.leadId = 'Not A Lead';
+    messages.add(
+      LN_FetchActivities.execute(
+          new List<LN_FetchActivities.Request>{ fetchActivities }
+        )[0]
+        .errorMessage
+    );
+    LN_AssignOwner.Request assignOwner = new LN_AssignOwner.Request();
+    assignOwner.leadId = 'Not A Lead';
+    messages.add(
+      LN_AssignOwner.execute(new List<LN_AssignOwner.Request>{ assignOwner })[0]
+        .errorMessage
+    );
+    LN_BookMeeting.Request bookMeeting = new LN_BookMeeting.Request();
+    bookMeeting.leadId = 'Not A Lead';
+    messages.add(
+      LN_BookMeeting.execute(new List<LN_BookMeeting.Request>{ bookMeeting })[0]
+        .errorMessage
+    );
+    LN_LogActivity.Request logActivity = new LN_LogActivity.Request();
+    logActivity.leadId = 'Not A Lead';
+    messages.add(
+      LN_LogActivity.execute(new List<LN_LogActivity.Request>{ logActivity })[0]
+        .errorMessage
+    );
+    LN_SaveNote.Request saveNote = new LN_SaveNote.Request();
+    saveNote.leadId = 'Not A Lead';
+    messages.add(
+      LN_SaveNote.execute(new List<LN_SaveNote.Request>{ saveNote })[0]
+        .errorMessage
+    );
+    LN_CreateTask.Request createTask = new LN_CreateTask.Request();
+    createTask.leadId = 'Not A Lead';
+    messages.add(
+      LN_CreateTask.execute(new List<LN_CreateTask.Request>{ createTask })[0]
+        .errorMessage
+    );
+    LN_RecalcScore.Request recalcScore = new LN_RecalcScore.Request();
+    recalcScore.leadId = 'Not A Lead';
+    recalcScore.scoreDelta = '5';
+    messages.add(
+      LN_RecalcScore.execute(new List<LN_RecalcScore.Request>{ recalcScore })[0]
+        .errorMessage
+    );
+    Test.stopTest();
+
+    for (String message : messages) {
+      Assert.isTrue(
+        message != null && message.startsWithIgnoreCase('Lead not found'),
+        'Every action should say the lead was not found, not: ' + message
+      );
+    }
+    Assert.areEqual(10, messages.size(), 'Every action should answer');
+    Assert.areEqual(
+      tasksBefore,
+      [SELECT COUNT() FROM Task],
+      'No task should be saved without a lead'
+    );
+  }
+
+  @isTest
+  static void shouldSendNothing_WhenOptOutCannotBeRead() {
+    LN_SendEmail.Request request = new LN_SendEmail.Request();
+    request.leadId = getLead('Active').Id;
+    request.subject = 'Hello';
+    request.body = 'Following up.';
+
+    System.runAs(newUserWithoutAccess()) {
+      LN_SendEmail.Result result = LN_SendEmail.execute(
+        new List<LN_SendEmail.Request>{ request }
+      )[0];
+
+      Assert.isFalse(result.isSuccess, 'Fails closed');
+      Assert.areEqual(
+        'Nothing was sent, because the email opt-out setting could not be checked: Something went wrong. You may not have access to this data.',
+        result.errorMessage,
+        'A plain reason, without system details'
+      );
+      Assert.areEqual(0, Limits.getEmailInvocations(), 'No email is sent');
+    }
+  }
+
+  private static User newUserWithoutAccess() {
+    Profile p = [
+      SELECT Id
+      FROM Profile
+      WHERE Name IN ('Chatter Free User', 'Standard User')
+      ORDER BY Name
+      LIMIT 1
+    ];
+    String unique = 'ln' + Datetime.now().getTime() + '@example.com';
+    return new User(
+      ProfileId = p.Id,
+      LastName = 'NoAccess',
+      Alias = 'lnnoacc',
+      Email = unique,
+      Username = unique,
+      TimeZoneSidKey = 'GMT',
+      LocaleSidKey = 'en_US',
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US'
+    );
+  }
+
+  @isTest
+  static void shouldCreateTaskAndEvent_WhenOnlyThePermissionSetGrantsThem() {
+    User limitedUser = newUserWithoutAccess();
+    limitedUser.ProfileId = [
+      SELECT Id
+      FROM Profile
+      WHERE Name = 'Minimum Access - Salesforce'
+    ]
+    .Id;
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert limitedUser;
+      insert new PermissionSetAssignment(
+        AssigneeId = limitedUser.Id,
+        PermissionSetId = [
+          SELECT Id
+          FROM PermissionSet
+          WHERE Name = 'LN_Lead_Nurturing_Access'
+        ]
+        .Id
+      );
+    }
+    System.runAs(limitedUser) {
+      Test.startTest();
+      insert as user new Task(
+        Subject = 'Follow up',
+        Description = 'Notes',
+        ActivityDate = Date.today()
+      );
+      insert as user new Event(
+        Subject = 'Meeting',
+        StartDateTime = Datetime.now().addDays(1),
+        EndDateTime = Datetime.now().addDays(1).addMinutes(30)
+      );
+      Test.stopTest();
+      Assert.areEqual(1, [SELECT COUNT() FROM Task], 'The task is saved');
+      Assert.areEqual(1, [SELECT COUNT() FROM Event], 'The meeting is saved');
+    }
   }
 }

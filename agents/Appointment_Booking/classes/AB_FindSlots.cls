@@ -30,6 +30,11 @@ public with sharing class AB_FindSlots {
     public Boolean isSuccess = false;
   }
 
+  /**
+   * Find free appointment times on the booking calendar.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Find Free Times'
     description='Find free appointment times on the booking calendar'
@@ -56,11 +61,11 @@ public with sharing class AB_FindSlots {
     List<String> dates = new List<String>();
     for (Integer i = 0; i < SEARCH_DAYS; i++) {
       Date d = today.addDays(i);
-      dates.add(AB_Calendar.prettyDate(d) + ' = ' + String.valueOf(d));
+      dates.add(AB_Dates.prettyDate(d) + ' = ' + String.valueOf(d));
     }
     List<String> lines = new List<String>{
       'Today is ' +
-      AB_Calendar.prettyDate(today) +
+      AB_Dates.prettyDate(today) +
       '.',
       'Dates: ' + String.join(dates, '; '),
       'Opening hours: ' +
@@ -74,7 +79,7 @@ public with sharing class AB_FindSlots {
     try {
       theirs = cal.customerZone(r.timeZone);
       if (String.isNotBlank(r.day) && !r.day.trim().equalsIgnoreCase('none')) {
-        first = AB_Calendar.parseDate(r.day);
+        first = AB_Dates.parseDate(r.day);
         wanted = 1;
         if (first < today) {
           throw new AB_Calendar.BookingException('That date is in the past.');
@@ -101,7 +106,7 @@ public with sharing class AB_FindSlots {
       }
       lines.add(
         'Nothing is free on ' +
-          AB_Calendar.prettyDate(first) +
+          AB_Dates.prettyDate(first) +
           '. These are the next free times instead.'
       );
     }

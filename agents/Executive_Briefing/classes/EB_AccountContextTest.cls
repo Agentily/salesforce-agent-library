@@ -41,19 +41,19 @@ private class EB_AccountContextTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'Expected one result');
+    Assert.areEqual(1, results.size(), 'Expected one result');
     EB_AccountContext.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assertEquals(acct.Id, res.accountId, 'Id should be echoed');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.areEqual(acct.Id, res.accountId, 'Id should be echoed');
+    Assert.isTrue(
       String.isNotBlank(res.accountSummary),
       'Summary should not be blank'
     );
-    System.assert(
+    Assert.isTrue(
       res.accountSummary.contains('Globex Corp'),
       'Summary should contain the Account name'
     );
-    System.assert(
+    Assert.isTrue(
       res.accountSummary.contains('Alice Executive'),
       'Summary should contain the primary contact'
     );
@@ -81,8 +81,8 @@ private class EB_AccountContextTest {
     Test.stopTest();
 
     EB_AccountContext.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Expected success');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Expected success');
+    Assert.isTrue(
       res.accountSummary.contains('Bob Manager'),
       'Summary should include a related Contact when no roles exist'
     );
@@ -105,9 +105,9 @@ private class EB_AccountContextTest {
     Test.stopTest();
 
     EB_AccountContext.Result res = results[0];
-    System.assertEquals(false, res.isSuccess, 'Expected failure');
-    System.assertEquals(deletedId, res.accountId, 'Id should be echoed');
-    System.assert(
+    Assert.areEqual(false, res.isSuccess, 'Expected failure');
+    Assert.areEqual(deletedId, res.accountId, 'Id should be echoed');
+    Assert.isTrue(
       res.errorMessage != null && res.errorMessage.contains('not found'),
       'Expected not-found error message'
     );

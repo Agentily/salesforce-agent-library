@@ -29,6 +29,11 @@ public with sharing class LN_CheckCalendar {
     public String errorMessage;
   }
 
+  /**
+   * Find free 30-minute weekday slots on the running user calendar over 5 days.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Check Calendar'
     description='Find free 30-minute weekday slots on the running user calendar over 5 days'
@@ -48,7 +53,7 @@ public with sharing class LN_CheckCalendar {
         res.isSuccess = true;
       } catch (Exception e) {
         res.isSuccess = false;
-        res.errorMessage = 'Could not check the calendar: ' + e.getMessage();
+        res.errorMessage = 'Could not check the calendar: ' + safeMessage(e);
       }
       out.add(res);
     }
@@ -134,5 +139,10 @@ public with sharing class LN_CheckCalendar {
       }
     }
     return false;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

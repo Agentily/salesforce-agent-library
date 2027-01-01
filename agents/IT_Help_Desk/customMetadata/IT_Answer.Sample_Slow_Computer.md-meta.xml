@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>SAMPLE: Slow computer</label>
+<protected>false</protected>
+<values><field>Topic__c</field><value
+      xsi:type="xsd:string"
+    >Slow computer</value></values>
+<values><field>Symptoms__c</field><value
+      xsi:type="xsd:string"
+    >computer freezes, apps take long to open</value></values>
+<values><field>Steps__c</field><value
+      xsi:type="xsd:string"
+    >Save your work, then close apps and browser tabs you are not using.
+Restart your computer.
+Install any system updates that are waiting, then restart.</value></values>
+<values><field>Active__c</field><value
+      xsi:type="xsd:boolean"
+    >true</value></values>
+</CustomMetadata>

@@ -41,6 +41,7 @@ public without sharing class RT_ReturnRules {
     return cachedPolicy;
   }
 
+  /** The return policy in words, for the agent to explain. */
   public static String policyText() {
     RT_Return_Policy__mdt p = policy();
     String text =
@@ -161,10 +162,12 @@ public without sharing class RT_ReturnRules {
     return item.Order.EffectiveDate;
   }
 
+  /** Last day on which this item can be returned. */
   public static Date lastDay(OrderItem item) {
     return windowStart(item).addDays(policy().Window_Days__c.intValue());
   }
 
+  /** Quantity that can still be returned. */
   public static Decimal remaining(
     OrderItem item,
     Map<Id, Decimal> alreadyRequested
@@ -173,11 +176,13 @@ public without sharing class RT_ReturnRules {
     return item.Quantity - (taken == null ? 0 : taken);
   }
 
+  /** Date for the customer, such as 5 Jan 2026. */
   public static String formatDate(Date d) {
     return DateTime.newInstance(d, Time.newInstance(12, 0, 0, 0))
       .format('d MMM yyyy');
   }
 
+  /** Number without trailing zeros. */
   public static String formatNumber(Decimal n) {
     return n.stripTrailingZeros().toPlainString();
   }

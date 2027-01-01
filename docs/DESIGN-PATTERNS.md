@@ -1,5 +1,37 @@
 # How these agents are built
 
+## Standards we follow
+
+We build to Salesforce's own published guidance, mainly the
+[`sf-skills`](https://github.com/forcedotcom/sf-skills) repository
+(`agentforce-generate`, `platform-apex-generate`, `platform-apex-test-generate`
+and `platform-permission-set-generate`). Checked against its December 2026
+version:
+
+- Run Salesforce's Agent Script compiler on every `.agent` file. It must report
+  no errors. Its `index-agent.mjs` script is in `agentforce-generate`.
+- Put the agent user in the `access` block, not in `config`.
+- Hide a saving action until the user's yes is recorded, and report only what the
+  action returned. The model's words are not proof that something happened.
+- Give every Apex class a sharing keyword and a short comment, and use the
+  `Assert` class in tests.
+- Read long custom metadata text with a query. `getAll()` and `getInstance()` cut
+  it to 255 characters.
+- Give permission sets only what the agent needs.
+- Show people a plain message when something fails unexpectedly, never the raw
+  system error.
+
+We differ in two places:
+
+- **Permission check on `without sharing` classes.** The verified customer agents
+  use such classes because the agent user cannot see customer records. They limit
+  every query to the contact who passed the email check instead.
+- **Queries inside loops.** Many actions run their queries once per request,
+  because an agent sends one request at a time. Rework them before you call them
+  from a flow that handles many records at once.
+
+## Patterns learned from testing
+
 The agents share a few patterns. Each one exists because a simpler version
 failed when we tested it in live conversations.
 
@@ -7,9 +39,12 @@ failed when we tested it in live conversations.
 
 Used by `Lead_Nurturing`, `Opportunity_Strategy`, `Customer_Renewal`,
 `Data_Quality`, `Case_Triage`, `Service_Rep_Assistant`, `HR_Policy_Leave`,
-`Returns_Refunds`, `Billing_Help`, `Appointment_Booking` and `Cancellation_Retention` before they save a record or send an email. Qualification and
-summary notes in `Lead_Nurturing` are the exception: they are saved as soon as
-the user asks.
+`Returns_Refunds`, `Billing_Help`, `Appointment_Booking`,
+`Cancellation_Retention`, `IT_Help_Desk`, `Collections_Assistant`,
+`Prospect_Research` and `Website_Lead_Concierge` before they save a record or
+send an email.
+Qualification and summary notes in `Lead_Nurturing` are the exception: they are
+saved as soon as the user asks.
 
 Asking the model to "confirm first" is not enough: in testing it sometimes saved
 without asking, or saved when the user had only asked a question. So the script
@@ -76,6 +111,13 @@ saved.
 
 Give every action at least one input. Without one, the script compiles but the
 preview does not start.
+
+## Misuse filter
+
+Agentforce's own filter sometimes blocks a harmless message, even a plain "yes".
+In testing this happened with access requests in `IT_Help_Desk`. The script does
+not run, so nothing is saved and the question stays open. The user can answer
+again.
 
 ## AI call limits
 

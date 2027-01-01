@@ -72,6 +72,7 @@ public without sharing class CX_Requests {
     return byLabel;
   }
 
+  /** Case subject for the customer's choice, cut to the field length. */
   public static String subject(String choice, String itemName) {
     return (SUBJECTS.get(choice) + itemName).left(255);
   }

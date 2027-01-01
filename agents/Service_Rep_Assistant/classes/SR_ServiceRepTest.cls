@@ -222,7 +222,10 @@ private class SR_ServiceRepTest {
       ]
       .Id
     );
-    update new Case(Id = c.Id, OwnerId = rep.Id);
+    // runAs keeps the case update apart from the permission change above.
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update new Case(Id = c.Id, OwnerId = rep.Id);
+    }
     System.runAs(rep) {
       SR_CaseContext.Result res = read(c.Id);
       Assert.isTrue(res.isSuccess, 'Error: ' + res.errorMessage);

@@ -37,6 +37,11 @@ public without sharing class RT_MyOrders {
     public String errorMessage;
   }
 
+  /**
+   * List recent orders of the verified contact, and the return policy.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Get My Orders'
     description='List recent orders of the verified contact, and the return policy'

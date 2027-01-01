@@ -1,4 +1,11 @@
+/**
+ * Agent action: returns the sample weather for each requested date.
+ */
 public with sharing class CheckWeather {
+  /**
+   * @param requests One entry per date to check
+   * @return One response per request, in the same order
+   */
   @InvocableMethod(
     label='Check Weather'
     description='Check weather at Example Resort at a specific date'
@@ -6,13 +13,18 @@ public with sharing class CheckWeather {
   public static List<WeatherResponse> getWeather(
     List<WeatherRequest> requests
   ) {
-    // Retrieve the date for which we want to check the weather
-    Datetime dateToCheck = (Datetime) requests[0].dateToCheck;
+    List<WeatherResponse> responses = new List<WeatherResponse>();
+    for (WeatherRequest request : requests) {
+      responses.add(
+        toResponse(
+          WeatherService.getResortWeather((Datetime) request.dateToCheck)
+        )
+      );
+    }
+    return responses;
+  }
 
-    WeatherService.Weather weather = WeatherService.getResortWeather(
-      dateToCheck
-    );
-    // Create the response for Copilot
+  private static WeatherResponse toResponse(WeatherService.Weather weather) {
     WeatherResponse response = new WeatherResponse();
     response.minTemperature = weather.minTemperatureC;
     response.maxTemperature = weather.maxTemperatureC;
@@ -26,11 +38,12 @@ public with sharing class CheckWeather {
       '°C (' +
       weather.maxTemperatureF +
       '°F) at Example Resort.';
-    return new List<WeatherResponse>{ response };
+    return response;
   }
 
   public class WeatherRequest {
     @InvocableVariable(
+      label='Date To Check'
       required=true
       description='Date for which we want to check the temperature. The variable needs to be an Apex Date type with format yyyy-MM-dd.'
     )
@@ -39,14 +52,17 @@ public with sharing class CheckWeather {
 
   public class WeatherResponse {
     @InvocableVariable(
+      label='Minimum Temperature'
       description='Minimum temperature in Celsius at Example Resort location for the provided date'
     )
     public Decimal minTemperature;
     @InvocableVariable(
+      label='Maximum Temperature'
       description='Maximum temperature in Celsius at Example Resort location for the provided date'
     )
     public Decimal maxTemperature;
     @InvocableVariable(
+      label='Temperature Description'
       description='Description of temperatures at Example Resort location for the provided date'
     )
     public String temperatureDescription;

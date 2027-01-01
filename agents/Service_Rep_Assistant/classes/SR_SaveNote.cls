@@ -44,6 +44,11 @@ public with sharing class SR_SaveNote {
     public String errorMessage;
   }
 
+  /**
+   * Save a confirmed note or draft reply as an internal case comment.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Save Internal Case Note'
     description='Save a confirmed note or draft reply as an internal case comment'
@@ -76,10 +81,21 @@ public with sharing class SR_SaveNote {
         res.commentId = note.Id;
         res.isSuccess = true;
       } catch (Exception e) {
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
     return out;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof SR_CaseFinder.CaseException) {
+      return e.getMessage();
+    }
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

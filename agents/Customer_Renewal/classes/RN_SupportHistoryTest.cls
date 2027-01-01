@@ -31,18 +31,18 @@ private class RN_SupportHistoryTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     RN_SupportHistory.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assert(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.isTrue(
       String.isNotBlank(res.supportSummary),
       'Summary should not be blank'
     );
-    System.assert(
+    Assert.isTrue(
       res.supportSummary.contains('Login issue'),
       'Summary should contain a case subject'
     );
-    System.assert(
+    Assert.isTrue(
       res.supportSummary.contains('Escalated'),
       'Summary should flag the escalated case'
     );
@@ -62,10 +62,10 @@ private class RN_SupportHistoryTest {
     );
     Test.stopTest();
 
-    System.assertEquals(1, results.size(), 'One result expected');
+    Assert.areEqual(1, results.size(), 'One result expected');
     RN_SupportHistory.Result res = results[0];
-    System.assertEquals(true, res.isSuccess, 'Should succeed');
-    System.assertEquals(
+    Assert.areEqual(true, res.isSuccess, 'Should succeed');
+    Assert.areEqual(
       'No recent support cases for this account.',
       res.supportSummary,
       'Empty-account message expected'
@@ -82,7 +82,7 @@ private class RN_SupportHistoryTest {
     RN_SupportHistory.Result res = RN_SupportHistory.execute(
       new List<RN_SupportHistory.Request>{ req }
     )[0];
-    System.assertEquals(false, res.isSuccess);
-    System.assert(res.errorMessage.contains('Account not found'));
+    Assert.areEqual(false, res.isSuccess);
+    Assert.isTrue(res.errorMessage.contains('Account not found'));
   }
 }

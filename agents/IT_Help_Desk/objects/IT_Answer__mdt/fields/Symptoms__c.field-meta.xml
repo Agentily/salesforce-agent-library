@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Symptoms__c</fullName>
+<label>Symptoms</label>
+<description
+  >How employees may describe the problem. Helps the agent choose the right answer.</description>
+<inlineHelpText
+  >How employees may describe the problem. Helps the agent choose the right answer.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Text</type><length>255</length><required>false</required>
+</CustomField>

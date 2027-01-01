@@ -57,6 +57,11 @@ public without sharing class BL_OpenDispute {
     public String errorMessage;
   }
 
+  /**
+   * Open a billing dispute case for the verified customer.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='BL Open Dispute'
     description='Open a billing dispute case for the verified customer (write; requires prior customer confirmation)'

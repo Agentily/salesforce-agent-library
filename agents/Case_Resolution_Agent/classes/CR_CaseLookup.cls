@@ -47,6 +47,11 @@ public without sharing class CR_CaseLookup {
     public String errorMessage;
   }
 
+  /**
+   * Return customer-safe details of a case owned by the verified contact.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Get My Case'
     description='Return customer-safe details of a case owned by the verified contact'

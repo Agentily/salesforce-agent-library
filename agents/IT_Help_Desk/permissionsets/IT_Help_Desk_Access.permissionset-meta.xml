@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>IT Help Desk Access</label>
+<description
+  >Lets employees use the IT Help Desk agent: read its approved answers, log their own IT tickets as cases, and see the status of those tickets.</description>
+<hasActivationRequired>false</hasActivationRequired>
+<classAccesses><apexClass>IT_CheckTicket</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>IT_GetStep</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>IT_HelpDeskInfo</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>IT_LogTicket</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>IT_MyTickets</apexClass><enabled
+    >true</enabled></classAccesses>
+<customMetadataTypeAccesses><enabled>true</enabled><name
+    >IT_Answer__mdt</name></customMetadataTypeAccesses>
+<customMetadataTypeAccesses><enabled>true</enabled><name
+    >IT_Setting__mdt</name></customMetadataTypeAccesses>
+<fieldPermissions><field>Case.Description</field><readable
+    >true</readable><editable>true</editable></fieldPermissions>
+<fieldPermissions><field>Case.IT_Ticket_Type__c</field><readable
+    >true</readable><editable>true</editable></fieldPermissions>
+<fieldPermissions><field>Case.Priority</field><readable>true</readable><editable
+    >true</editable></fieldPermissions>
+<fieldPermissions><field>Case.Subject</field><readable>true</readable><editable
+    >true</editable></fieldPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete
+    >false</allowDelete><allowEdit>false</allowEdit><allowRead
+    >true</allowRead><modifyAllRecords>false</modifyAllRecords><object
+    >Case</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

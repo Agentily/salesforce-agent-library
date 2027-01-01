@@ -25,6 +25,11 @@ public with sharing class LN_FetchActivities {
     )
     public String errorMessage;
   }
+  /**
+   * Retrieve recent Tasks for the Lead as a text summary.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Fetch Activities'
     description='Retrieve recent Tasks for the Lead as a text summary'
@@ -33,17 +38,21 @@ public with sharing class LN_FetchActivities {
     List<Result> out = new List<Result>();
     for (Request r : requests) {
       Result res = new Result();
-      if ([SELECT COUNT() FROM Lead WHERE Id = :r.leadId WITH USER_MODE] == 0) {
+      Id leadId = LN_LeadIds.parse(r.leadId);
+      if (
+        leadId == null ||
+        [SELECT COUNT() FROM Lead WHERE Id = :leadId WITH USER_MODE] == 0
+      ) {
         res.isSuccess = false;
         res.activities = '';
-        res.errorMessage = 'Lead not found: ' + r.leadId;
+        res.errorMessage = LN_LeadIds.notFound(r.leadId);
         out.add(res);
         continue;
       }
       List<Task> ts = [
         SELECT Subject, Description, ActivityDate, Status
         FROM Task
-        WHERE WhoId = :r.leadId
+        WHERE WhoId = :leadId
         WITH USER_MODE
         ORDER BY ActivityDate DESC NULLS LAST
         LIMIT 20

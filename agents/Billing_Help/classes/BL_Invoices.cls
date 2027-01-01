@@ -101,6 +101,7 @@ public without sharing class BL_Invoices {
     return found;
   }
 
+  /** Currency code of the invoice, also in orgs with one currency. */
   public static String currencyOf(BL_Invoice__c invoice) {
     return UserInfo.isMultiCurrencyOrganization()
       ? (String) invoice.get('CurrencyIsoCode')

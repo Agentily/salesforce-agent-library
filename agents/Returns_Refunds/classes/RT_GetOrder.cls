@@ -36,6 +36,11 @@ public without sharing class RT_GetOrder {
     public String errorMessage;
   }
 
+  /**
+   * Show an order of the verified contact and what can be returned.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Get My Order'
     description='Show an order of the verified contact and what can be returned'

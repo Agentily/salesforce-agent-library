@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Calendar_Owner__c</fullName>
+    <description
+  >Username of the active salesperson whose calendar is booked. Meetings stay off while this is blank.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Calendar Owner Username</label>
+    <length>80</length>
+    <type>Text</type>
+</CustomField>

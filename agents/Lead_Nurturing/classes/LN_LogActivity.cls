@@ -29,6 +29,11 @@ public with sharing class LN_LogActivity {
     )
     public String errorMessage;
   }
+  /**
+   * Create a Task on the Lead with qualification notes.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Log Activity'
     description='Create a Task on the Lead with qualification notes'
@@ -36,10 +41,20 @@ public with sharing class LN_LogActivity {
   public static List<Result> execute(List<Request> requests) {
     List<Result> out = new List<Result>();
     List<Task> tasks = new List<Task>();
+    List<Result> pending = new List<Result>();
     for (Request r : requests) {
+      Result res = new Result();
+      res.isSuccess = false;
+      out.add(res);
+      Id leadId = LN_LeadIds.parse(r.leadId);
+      if (leadId == null) {
+        res.errorMessage = LN_LeadIds.notFound(r.leadId);
+        continue;
+      }
+      pending.add(res);
       tasks.add(
         new Task(
-          WhoId = r.leadId,
+          WhoId = leadId,
           Subject = r.subject,
           Description = r.comments,
           Status = 'Completed',
@@ -52,16 +67,13 @@ public with sharing class LN_LogActivity {
       false,
       AccessLevel.USER_MODE
     );
-    for (Database.SaveResult sr : srs) {
-      Result res = new Result();
-      if (sr.isSuccess()) {
-        res.isSuccess = true;
-        res.activityId = sr.getId();
+    for (Integer i = 0; i < srs.size(); i++) {
+      pending[i].isSuccess = srs[i].isSuccess();
+      if (srs[i].isSuccess()) {
+        pending[i].activityId = srs[i].getId();
       } else {
-        res.isSuccess = false;
-        res.errorMessage = sr.getErrors()[0].getMessage();
+        pending[i].errorMessage = srs[i].getErrors()[0].getMessage();
       }
-      out.add(res);
     }
     return out;
   }

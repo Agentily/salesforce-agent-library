@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+    <label>Sample: support</label>
+    <protected>false</protected>
+    <values>
+        <field>Question__c</field>
+        <value xsi:type="xsd:string">When is support available?</value>
+    </values>
+    <values>
+        <field>Answer__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Support is available by chat and email from Monday to Friday, 09:00 to 17:00 UTC.</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Is_Sample__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

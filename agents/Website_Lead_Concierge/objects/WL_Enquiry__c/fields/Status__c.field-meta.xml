@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description
+  >Lead created, or Needs review when a duplicate or validation rule blocked the lead. Staff can type another value, such as Reviewed.</description>
+    <label>Status</label>
+    <length>20</length>
+    <type>Text</type>
+</CustomField>

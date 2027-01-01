@@ -21,6 +21,11 @@ public with sharing class HR_LeaveOptions {
     public String leaveTypes;
   }
 
+  /**
+   * Get today and the leave types an employee can request.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Get Leave Options'
     description='Get today and the leave types an employee can request'

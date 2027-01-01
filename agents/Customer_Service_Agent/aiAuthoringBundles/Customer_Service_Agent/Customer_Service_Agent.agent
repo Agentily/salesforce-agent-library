@@ -7,11 +7,13 @@ system:
       welcome: "Hi, I'm an AI support assistant. What can I help you with?"
       error: "Sorry, something went wrong. Please try again."
 
+access:
+   default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
    developer_name: "Customer_Service_Agent"
    agent_label: "Customer Service Agent"
    agent_type: "AgentforceServiceAgent"
-   default_agent_user: "__AGENT_USER_PLACEHOLDER__"
    description: "Customer service agent that classifies issues, searches the knowledge base, and creates or escalates cases"
 
 variables:

@@ -29,6 +29,11 @@ public with sharing class LN_CreateTask {
     )
     public String errorMessage;
   }
+  /**
+   * Create a follow-up Task on the Lead.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Create Task'
     description='Create a follow-up Task on the Lead'
@@ -36,9 +41,19 @@ public with sharing class LN_CreateTask {
   public static List<Result> execute(List<Request> requests) {
     List<Result> out = new List<Result>();
     List<Task> tasks = new List<Task>();
+    List<Result> pending = new List<Result>();
     for (Request r : requests) {
+      Result res = new Result();
+      res.isSuccess = false;
+      out.add(res);
+      Id leadId = LN_LeadIds.parse(r.leadId);
+      if (leadId == null) {
+        res.errorMessage = LN_LeadIds.notFound(r.leadId);
+        continue;
+      }
+      pending.add(res);
       Task t = new Task(
-        WhoId = r.leadId,
+        WhoId = leadId,
         Subject = (r.subject != null ? r.subject : 'Follow up'),
         Status = 'Not Started',
         Priority = 'Normal'
@@ -61,16 +76,13 @@ public with sharing class LN_CreateTask {
       false,
       AccessLevel.USER_MODE
     );
-    for (Database.SaveResult sr : srs) {
-      Result res = new Result();
-      if (sr.isSuccess()) {
-        res.isSuccess = true;
-        res.taskId = sr.getId();
+    for (Integer i = 0; i < srs.size(); i++) {
+      pending[i].isSuccess = srs[i].isSuccess();
+      if (srs[i].isSuccess()) {
+        pending[i].taskId = srs[i].getId();
       } else {
-        res.isSuccess = false;
-        res.errorMessage = sr.getErrors()[0].getMessage();
+        pending[i].errorMessage = srs[i].getErrors()[0].getMessage();
       }
-      out.add(res);
     }
     return out;
   }

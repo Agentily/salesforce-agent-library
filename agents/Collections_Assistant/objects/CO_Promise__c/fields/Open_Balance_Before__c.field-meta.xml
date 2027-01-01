@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Open_Balance_Before__c</fullName><label
+  >Open Balance Before</label><description
+  >Open balance of the account in this currency when the promise was logged, disputed invoices included. Compared with the balance now, to see if the promise was met.</description><type
+  >Number</type><precision>18</precision><scale>2</scale><required
+  >true</required></CustomField>

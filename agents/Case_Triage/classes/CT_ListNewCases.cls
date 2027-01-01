@@ -27,6 +27,11 @@ public with sharing class CT_ListNewCases {
     public String errorMessage = '';
   }
 
+  /**
+   * List the oldest open cases still in the default.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CT List New Cases'
     description='List the oldest open cases still in the default (new) status'
@@ -40,7 +45,7 @@ public with sharing class CT_ListNewCases {
         res.isSuccess = true;
       } catch (Exception e) {
         res.isSuccess = false;
-        res.errorMessage = 'Cases could not be read: ' + e.getMessage();
+        res.errorMessage = 'Cases could not be read: ' + safeMessage(e);
       }
       out.add(res);
     }
@@ -124,5 +129,13 @@ public with sharing class CT_ListNewCases {
       }
     }
     return entries[0].getValue();
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

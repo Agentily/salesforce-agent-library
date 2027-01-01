@@ -25,6 +25,11 @@ public with sharing class RN_SupportHistory {
     )
     public String errorMessage;
   }
+  /**
+   * Summarize an account recent support cases.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Support History'
     description='Summarize an account recent support cases'
@@ -99,10 +104,15 @@ public with sharing class RN_SupportHistory {
         res.isSuccess = true;
       } catch (Exception e) {
         res.isSuccess = false;
-        res.errorMessage = e.getMessage();
+        res.errorMessage = safeMessage(e);
       }
       out.add(res);
     }
     return out;
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

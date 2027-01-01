@@ -58,6 +58,11 @@ public with sharing class CT_ApplyTriage {
   private class TriageException extends Exception {
   }
 
+  /**
+   * Set priority, type, reason and queue on one case and record why.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='CT Apply Triage'
     description='Set priority, type, reason and queue on one case and record why (write; requires prior user confirmation)'
@@ -73,7 +78,7 @@ public with sharing class CT_ApplyTriage {
       } catch (Exception e) {
         Database.rollback(sp);
         res.isSuccess = false;
-        res.errorMessage = 'Nothing was saved. ' + e.getMessage();
+        res.errorMessage = 'Nothing was saved. ' + safeMessage(e);
       }
       out.add(res);
     }
@@ -162,5 +167,16 @@ public with sharing class CT_ApplyTriage {
     throw new TriageException(
       '"' + value + '" is not a valid ' + label.toLowerCase() + '.'
     );
+  }
+
+  /** A message that is safe to show: no system details. */
+  private static String safeMessage(Exception e) {
+    if (e instanceof TriageException) {
+      return e.getMessage();
+    }
+    if (e instanceof DmlException && ((DmlException) e).getNumDml() > 0) {
+      return ((DmlException) e).getDmlMessage(0);
+    }
+    return 'Something went wrong. You may not have access to this data.';
   }
 }

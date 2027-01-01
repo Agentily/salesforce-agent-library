@@ -174,6 +174,7 @@ public with sharing class AA_Security {
         )[0];
   }
 
+  /** Cuts long lists and says so. */
   public static String shorten(String v, Integer max) {
     return v.length() > max
       ? v.substring(0, max) + '\n(List shortened. See Setup for the rest.)'

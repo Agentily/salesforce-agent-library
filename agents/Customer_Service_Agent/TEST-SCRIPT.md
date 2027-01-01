@@ -7,7 +7,7 @@ classify issue → search knowledge) → **resolution** (create or escalate a Ca
 
 - Target org: non-production sandbox / scratch / dev-ed (never a customer org).
 - Agentforce / Einstein enabled; an active **agent user** set as
-  `config.default_agent_user`.
+  `access.default_agent_user`.
 - Permission set assigned to the agent user:
   `sf org assign permset --name Customer_Service_Agent_Data --on-behalf-of <agentUser>`
 - Optional: **Salesforce Knowledge** configured — without it,

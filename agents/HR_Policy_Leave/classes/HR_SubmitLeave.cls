@@ -33,6 +33,11 @@ public with sharing class HR_SubmitLeave {
     public Boolean isSuccess = false;
   }
 
+  /**
+   * Log a leave request for the running user as a Task for their manager to decide on.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Submit Leave Request'
     description='Log a leave request for the running user as a Task for their manager to decide on'

@@ -20,7 +20,8 @@ It uses standard Events, so it does not need Salesforce Scheduler.
 | Component                                         | Type                 | Purpose                                                                  |
 | ------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ |
 | `aiAuthoringBundles/Appointment_Booking`          | Agent Script         | The agent: the verification gate, a router and five subagents            |
-| `classes/AB_Calendar`                             | Apex                 | Opening hours, time zones, free times and every booking rule             |
+| `classes/AB_Calendar`                             | Apex                 | Opening hours, free times and every booking rule                         |
+| `classes/AB_Dates`                                | Apex                 | Date and time zone helpers used by `AB_Calendar`                         |
 | `classes/AB_FindSlots`                            | Invocable Apex       | Free times                                                               |
 | `classes/AB_ListAppointments`                     | Invocable Apex       | The verified customer's upcoming appointments                            |
 | `classes/AB_CheckChange`                          | Invocable Apex       | Checks a change without saving it                                        |

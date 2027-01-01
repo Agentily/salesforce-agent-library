@@ -40,6 +40,11 @@ public with sharing class LN_RecalcScore {
     public String errorMessage;
   }
 
+  /**
+   * Applies a delta to Lead LN_Nurture_Score__c and returns the new score.
+   * @param requests One entry per request
+   * @return One result per request, in the same order
+   */
   @InvocableMethod(
     label='Recalculate Lead Score'
     description='Applies a delta to Lead LN_Nurture_Score__c and returns the new score'
@@ -49,21 +54,23 @@ public with sharing class LN_RecalcScore {
 
     Set<Id> ids = new Set<Id>();
     for (Request req : requests) {
-      if (toId(req.leadId) != null) {
-        ids.add(toId(req.leadId));
+      if (LN_LeadIds.parse(req.leadId) != null) {
+        ids.add(LN_LeadIds.parse(req.leadId));
       }
     }
 
-    Map<Id, Lead> leadsById;
+    Map<Id, Lead> leadsById = new Map<Id, Lead>();
     try {
-      leadsById = new Map<Id, Lead>(
-        [
-          SELECT Id, LN_Nurture_Score__c
-          FROM Lead
-          WHERE Id IN :ids
-          WITH USER_MODE
-        ]
-      );
+      if (!ids.isEmpty()) {
+        leadsById = new Map<Id, Lead>(
+          [
+            SELECT Id, LN_Nurture_Score__c
+            FROM Lead
+            WHERE Id IN :ids
+            WITH USER_MODE
+          ]
+        );
+      }
     } catch (QueryException e) {
       return failAll(requests.size());
     }
@@ -71,10 +78,10 @@ public with sharing class LN_RecalcScore {
     List<Lead> toUpdate = new List<Lead>();
     for (Request req : requests) {
       Result r = new Result();
-      Lead ld = leadsById.get(toId(req.leadId));
+      Lead ld = leadsById.get(LN_LeadIds.parse(req.leadId));
       if (ld == null) {
         r.isSuccess = false;
-        r.errorMessage = 'Lead not found: ' + req.leadId;
+        r.errorMessage = LN_LeadIds.notFound(req.leadId);
       } else {
         Decimal current = (ld.LN_Nurture_Score__c == null)
           ? 0
@@ -117,12 +124,5 @@ public with sharing class LN_RecalcScore {
       results.add(r);
     }
     return results;
-  }
-
-  // A malformed Id is reported as "not found" instead of failing the action.
-  private static Id toId(String value) {
-    return value != null && value.trim() instanceof Id
-      ? (Id) value.trim()
-      : null;
   }
 }

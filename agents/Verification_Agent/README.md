@@ -8,6 +8,28 @@ looks up the Contact by email, sends a 6-digit code, and validates it; only
 after a successful challenge does the session transition to the full
 customer-service subagent. Includes lockout handling after repeated failures.
 
+### What it can do
+
+- Finds the customer's contact by email address.
+- Emails a 6-digit code and checks it.
+- Gives help only after the right code, and locks after three wrong ones.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                     | The agent answers                                                               | Saved in Salesforce      |
+| --------------------------- | ------------------------------------------------------------------------------- | ------------------------ |
+| What is my account balance? | I need to confirm who you are first. What is the email address on your account? | Nothing                  |
+| sam@example.com             | I've sent a 6-digit code to your email. Please enter it here.                   | The code, on the contact |
+| _(the right code)_          | Thank you, Sam. You're verified. How can I help?                                | The code is cleared      |
+| _(a wrong code)_            | That code isn't right. You can try again or ask for a new one.                  | One more failed attempt  |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                     | Component(s)                   | Purpose                                                                                                                                     |
@@ -61,8 +83,11 @@ sf agent publish authoring-bundle --api-name Verification_Agent -o <your-org-ali
   access to `Verification_Code__c`, or replace it with your identity provider.
 - If several Contacts share an email address, the first match is used. Make
   Contact emails unique before relying on this gate.
-- `Verification_Agent` and `Case_Resolution_Agent` ship identical copies of the
-  three OTP flows and `OtpGenerator`, so both can be deployed to one org.
+- Nine agents ship identical copies of the three OTP flows and `OtpGenerator`, so
+  they can be deployed to one org: this one, `Appointment_Booking`,
+  `Billing_Help`, `Cancellation_Retention`, `Case_Resolution_Agent`,
+  `Insurance_Claim_Intake`, `Partner_Deal_Registration`, `Returns_Refunds` and
+  `Warranty_Registration`.
 
 ## Testing
 

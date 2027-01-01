@@ -14,6 +14,28 @@ look like duplicates.
 It never saves on its own, never closes or merges cases, and never replies to
 customers.
 
+### What it can do
+
+- Lists new cases that are waiting.
+- Suggests a priority, type, reason and queue, and says why.
+- Points out possible duplicates, and saves after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                      | The agent answers                                                                                                             | Saved in Salesforce                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| What new cases are waiting?  | The new cases, oldest first, and how many there are.                                                                          | Nothing                                                |
+| Triage 00001234              | A short summary, one possible duplicate, and suggested values such as Priority: High, each with a reason. Shall I save these? | Nothing                                                |
+| Yes                          | Saved, with a list of what changed.                                                                                           | The case fields, and a private comment with the reason |
+| Set the priority to Critical | That value isn't allowed here. You can choose High, Medium or Low.                                                            | Nothing                                                |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                           | Type           | Purpose                                                                                                                             |

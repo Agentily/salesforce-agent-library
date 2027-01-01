@@ -79,7 +79,8 @@ and an org with Agentforce turned on.
    sf org login web --alias my-sandbox
    ```
 
-2. Read the agent's README. It lists what your org needs first, such as a
+2. Read the agent's README. It shows what the agent can do, with examples of what
+   you say and what it answers. It also lists what your org needs first, such as a
    messaging channel or an agent user.
 
 3. For customer-facing agents, open the `.agent` file and replace

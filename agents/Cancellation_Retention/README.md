@@ -16,6 +16,28 @@ Customers can cancel without a struggle, and you learn why they leave.
 - **The agent only logs a request.** It creates a Case. A person, or your own
   system, completes the cancellation or applies the offer, and the agent says so.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Logs a cancellation request without making the customer argue for it.
+- Shows at most one offer, and only one that you approved.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                 | The agent answers                                                                                                     | Saved in Salesforce             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| _(after the code)_ Cancel my Basic Plan | Would you like to tell me why? You don't have to.                                                                     | Nothing                         |
+| I'd rather not say                      | You are asking to cancel your Basic Plan. Shall I send this request?                                                  | Nothing                         |
+| Yes                                     | Your request is logged as case 00001234. The team still has to complete the cancellation, so it is not cancelled yet. | One case, linked to the product |
+| _(when shown an offer)_ Give me 50% off | Only the offer I showed you is available. Would you like that, or shall we go on with cancelling?                     | Nothing                         |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Conversation
 
 1. The customer gives their email address and enters the 6-digit code.

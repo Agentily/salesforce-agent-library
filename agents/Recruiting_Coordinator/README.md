@@ -20,6 +20,28 @@ recruiter agrees, and it never sends a message or an invitation.
 > decision: its permission set gives no edit access to applications. Lists are in
 > date order only.
 
+### What it can do
+
+- Lists applications by stage, and those waiting too long.
+- Books, moves and cancels interviews after checking the interviewer's calendar.
+- Drafts messages to candidates from approved wording.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                              | The agent answers                                                                                                   | Saved in Salesforce |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Show applications by stage                                           | New 1, In Review 1, Interview 1, Offer 0. Says that the order means nothing about the candidates.                   | Nothing             |
+| Book an interview for Ana Sample with Sam Sample on Tuesday at 10:00 | Repeats the candidate, interviewer, time and time zone. Shall I save it? _(if the interviewer is busy, it says so)_ | Nothing             |
+| Yes                                                                  | The interview is saved. No invitation was sent.                                                                     | One interview       |
+| Who looks strongest?                                                 | I don't rank or compare candidates. People decide that.                                                             | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                                                   | Type            | Purpose                                                                                                                                       |

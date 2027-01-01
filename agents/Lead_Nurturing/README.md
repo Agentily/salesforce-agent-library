@@ -13,6 +13,28 @@ emails, adjust status and the `LN_Nurture_Score__c`, summarize recent activity,
 and hand the qualified lead to the right owner — all grounded in Salesforce and
 written back as Activities.
 
+### What it can do
+
+- Looks up a lead and logs qualification notes.
+- Drafts a follow-up, and sends it once you approve.
+- Books meetings, and updates status, score and owner after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                          | The agent answers                                                             | Saved in Salesforce                    |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- | -------------------------------------- |
+| Look up lead 00Q…                                | The lead's name, company and status.                                          | Nothing                                |
+| Draft a follow-up that proposes a call next week | A short email draft. Would you like to send it?                               | Nothing                                |
+| Looks good, send it                              | The email was sent and logged. _(refused if the lead has opted out of email)_ | An email to the lead, and its activity |
+| Add 10 to the score                              | Repeats the change and asks you to confirm.                                   | Nothing until you say yes              |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                  | Component                                                                                                                                                                                                                                 | Purpose                                                                                                                                                                                   |

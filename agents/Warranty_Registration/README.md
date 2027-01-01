@@ -19,6 +19,28 @@ confirmed, the agent says so and offers to transfer the customer to a person.
 > own terms, the agent says that cover can't be confirmed. Warranty law differs
 > by country, so ask your legal team to approve the terms and the wording.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Registers a product, and says whether it is under warranty.
+- Opens a warranty claim after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                                             | The agent answers                                                                                                               | Saved in Salesforce           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| _(after the code)_ Register my Test Kettle, serial K-5005, bought on 5 January 2026 | Product: Test Kettle<br>Serial number: K-5005<br>Purchase date: 5 Jan 2026<br>Registered to: Sam Sample<br>Shall I register it? | Nothing                       |
+| Yes                                                                                 | Your kettle is registered.                                                                                                      | One asset                     |
+| It stopped heating. _(then yes to the details shown)_                               | Opened warranty claim 00001234. A person will review it and decide what happens next.                                           | One case, linked to the asset |
+| Will I get a new one?                                                               | I can't promise that. A person decides on every claim.                                                                          | Nothing                       |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                                        | Type                      | Purpose                                                                                                                      |

@@ -16,6 +16,28 @@ opportunity. **A person decides about every registration.** The agent also never
 says why a deal needs review, because the reason can reveal another partner's deal
 or your own customers.
 
+### What it can do
+
+- Confirms the partner with an emailed code.
+- Registers a deal after a yes, and says whether it needs a review.
+- Shows the status of the partner's own registrations.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                                                                                            | The agent answers                                                                                                                                                                                                                                           | Saved in Salesforce                |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| _(after the code)_ Register Example Labs, www.example.com, Example Suite, 40,000 EUR, end of March. They are replacing an old tool | Customer: Example Labs<br>Web domain: example[.]com<br>Product interest: Example Suite<br>Estimated value: EUR 40,000.00<br>Expected close date: 31 Mar 2027<br>Description: Replacing an old tool<br>Check result: No conflict found<br>Shall I submit it? | Nothing                            |
+| Yes                                                                                                                                | Your registration is submitted, with its DR- reference. A person decides about it.                                                                                                                                                                          | One registration, status Submitted |
+| What is the status of my deal?                                                                                                     | Reference, customer, date submitted and status.                                                                                                                                                                                                             | Nothing                            |
+| Why does my other deal need a review?                                                                                              | I can't share the reason. The channel team will look at it.                                                                                                                                                                                                 | Nothing                            |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                              | Type            | Purpose                                                                                                                                       |

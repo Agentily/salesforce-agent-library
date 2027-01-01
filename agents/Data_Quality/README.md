@@ -16,6 +16,28 @@ targeted field fix on demand. Reads run in user mode; the single write
 (remediate) runs in system mode behind an object-level updateable check and is
 only ever called after the agent restates the change and the user confirms.
 
+### What it can do
+
+- Finds likely duplicate accounts and contacts.
+- Counts missing values in key fields.
+- Writes a cleanup plan, and corrects one field at a time after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                   | The agent answers                                                                                 | Saved in Salesforce |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------- |
+| Scan accounts for duplicates              | Found 2 duplicate groups on Account, with each name and how often it appears.                     | Nothing             |
+| Scan accounts for missing fields          | Industry: 12/80 missing (15%), and so on for each key field, then the records with the most gaps. | Nothing             |
+| Set Industry to Technology on record 001… | Repeats the record, field and new value. Shall I change it?                                       | Nothing             |
+| Yes                                       | The field was updated.                                                                            | That one field      |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                  | Component                                                                      | Purpose                                                                                                                                                                         |

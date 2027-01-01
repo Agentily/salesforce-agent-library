@@ -18,6 +18,22 @@ consent, and books a meeting with a salesperson.
 Visitors are **not verified**. The agent never looks up, shows or hints at existing
 records.
 
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                               | The agent answers                                                                                                                  | Saved in Salesforce                        |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| What does your company do?                                            | Your own approved answer.                                                                                                          | Nothing                                    |
+| Can someone contact me? I'm Sam Sample, Example Labs, sam@example.com | Name: Sam Sample<br>Company: Example Labs<br>Email: sam@example.com<br>Then your consent wording. Is this right, and do you agree? | Nothing                                    |
+| Yes                                                                   | Thank you. Your details have been passed to our team.                                                                              | One lead, and one enquiry with the consent |
+| I was promised 20% off                                                | I can't give prices or discounts. Our team can help you with that.                                                                 | Nothing                                    |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                      | Type            | Purpose                                                                 |

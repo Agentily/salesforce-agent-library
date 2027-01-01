@@ -15,6 +15,28 @@ appointments, after checking who they are.
 
 It uses standard Events, so it does not need Salesforce Scheduler.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Offers free times on one calendar.
+- Books, moves and cancels the customer's own appointments after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                    | The agent answers                                                                   | Saved in Salesforce       |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------- |
+| Book me in for Tuesday at 10                               | What is the email address on your account? I'll send you a code first.              | Nothing                   |
+| _(after the code)_ Book a consultation on Tuesday at 10:00 | Consultation, Tue 12 Jan 2027 10:00 to 10:30 (Europe/London time). Shall I book it? | Nothing                   |
+| Yes                                                        | Your consultation is booked.                                                        | One event on the calendar |
+| Can I have 30 February?                                    | That date doesn't exist. Here are some free times.                                  | Nothing                   |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                         | Type                 | Purpose                                                                  |

@@ -9,6 +9,28 @@ stakeholder gaps), recommends and optionally creates next-step Tasks, drafts a
 follow-up email, and produces an executive summary. It uses
 standard CRM objects only.
 
+### What it can do
+
+- Reviews one open deal and finds similar won deals.
+- Writes a plan to win it, with risks and missing stakeholders.
+- Drafts a follow-up email, and creates a follow-up task after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                             | The agent answers                                                                 | Saved in Salesforce         |
+| ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| Analyze opportunity 006…            | Stage, amount, probability, close date, people involved and recent activity.      | Nothing                     |
+| How do I win this deal?             | A plan with the main risks, the people you have not reached, and what to do next. | Nothing                     |
+| Create a task with those next steps | Lists the steps. Shall I create the task?                                         | Nothing                     |
+| Yes                                 | The task was created.                                                             | One task on the opportunity |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                    | Component(s)                                       | Purpose                                                                                     |

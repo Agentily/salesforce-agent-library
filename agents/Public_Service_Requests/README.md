@@ -17,6 +17,22 @@ and missed bins, gives their status, and answers common questions.
 Residents are **not verified**, and contact details are optional. Reports that accuse
 a person go to a person, not into a case.
 
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                         | The agent answers                                                                                            | Saved in Salesforce |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------- |
+| There is a pothole outside 901 Example Street, about 40 cm wide | Repeats the type, place and size, and says that contact details are optional. Shall I send this report?      | Nothing             |
+| Yes                                                             | Your request was saved.<br>Reference: …<br>Tracking code: XXXX-XXXX-XXXX-XXXX<br>Keep both safe and private. | One case            |
+| What is the status? _(with the reference and code)_             | Type: Pothole<br>Status: In progress<br>Then the date reported and any update from the team.                 | Nothing             |
+| I smell gas                                                     | Please contact your local emergency services straight away.                                                  | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                          | Type            | Purpose                                                               |

@@ -15,11 +15,13 @@ system:
         welcome: "Hello! I'm an AI assistant. I can answer questions about our products and company, pass your details to our team, or connect you with a person. How can I help?"
         error: "I'm sorry, something went wrong. Please try again."
 
+access:
+    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
 config:
     developer_name: "Website_Lead_Concierge"
     agent_label: "Website Lead Concierge"
     agent_type: "AgentforceServiceAgent"
-    default_agent_user: "__AGENT_USER_PLACEHOLDER__"
     description: "Answers website visitors from approved content only, saves their contact details as a lead with their consent, and books a meeting after a clear yes"
 
 variables:

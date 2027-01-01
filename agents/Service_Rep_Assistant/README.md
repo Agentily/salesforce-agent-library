@@ -8,6 +8,28 @@ confirms, it saves a note or a draft on the case as an internal comment.
 
 It never contacts the customer, and it cannot change or close a case.
 
+### What it can do
+
+- Summarizes a case and marks what is internal.
+- Suggests next steps with reasons.
+- Drafts a reply, and saves a note or draft on the case after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                     | The agent answers                                                           | Saved in Salesforce                                  |
+| --------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Summarize case 00001234     | What the customer needs, what has happened, the status and the open points. | Nothing                                              |
+| Draft a reply               | A draft without internal information. Nothing was sent.                     | Nothing                                              |
+| Save that draft on the case | Shows the case and the full text. Shall I save it?                          | Nothing                                              |
+| Yes                         | Saved as an internal comment.                                               | One internal comment headed "DRAFT REPLY - NOT SENT" |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                  | Component                       | Purpose                                                                                                         |

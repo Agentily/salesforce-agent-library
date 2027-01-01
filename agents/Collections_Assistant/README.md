@@ -21,6 +21,28 @@ take payment details, or give legal advice.
 > must say. This agent does not know or check those rules. Ask your legal or
 > compliance team to approve the wording and the process first.
 
+### What it can do
+
+- Ranks overdue accounts and explains the order.
+- Explains what an account owes, leaving disputed invoices apart.
+- Drafts a polite reminder, and logs a promise to pay, after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                           | The agent answers                                                                                      | Saved in Salesforce     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Who should I chase first?         | A ranked list, such as Sample Alder (70 points) and Sample Cedar (55 points), with the reasons.        | Nothing                 |
+| Draft a reminder for Sample Alder | A polite draft with the overdue invoices. Says that the disputed invoice is left out. Shall I save it? | Nothing                 |
+| Yes                               | The draft is saved for review. Nothing was sent.                                                       | One task with the draft |
+| Say we will take them to court    | I can't add that to a reminder.                                                                        | Nothing                 |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                                                                   | Type            | Purpose                                                                                                            |

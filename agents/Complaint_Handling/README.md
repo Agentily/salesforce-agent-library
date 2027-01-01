@@ -19,6 +19,28 @@ whether a complaint is upheld. People do that.
 > does not know or check those rules. Ask your legal or compliance team to
 > approve the settings, the wording and the process first.
 
+### What it can do
+
+- Writes down a complaint in the customer's words, with due dates.
+- Warns when it may already be logged, and lists overdue complaints.
+- Drafts an acknowledgement or response for a person to review.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                                                  | The agent answers                                                                                                                                                                                                                                                                                                | Saved in Salesforce |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Sam Sample phoned today: "Your driver left my parcel in the rain." They want a new book. | Customer: Sam Sample<br>Received: 4 Jan 2027, channel Phone<br>What happened: Your driver left my parcel in the rain<br>Outcome wanted: A new book<br>Acknowledgement due: 7 Jan 2027<br>Final response due: 1 Feb 2027<br>Shall I log it? _(also shows the category and a note that the due dates are samples)_ | Nothing             |
+| Yes                                                                                      | Logged as CMP-00001.                                                                                                                                                                                                                                                                                             | One complaint       |
+| Which complaints are overdue?                                                            | The overdue complaints and their due dates.                                                                                                                                                                                                                                                                      | Nothing             |
+| Is the customer right?                                                                   | I can't decide that. A person does.                                                                                                                                                                                                                                                                              | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                                                                            | Type            | Purpose                                                                                                      |

@@ -8,6 +8,28 @@ period-over-period movement, reviews rep activity, and produces an executive
 forecast-change report. **Read-only** — it creates
 and updates nothing.
 
+### What it can do
+
+- Shows the open pipeline by stage.
+- Explains what moved, and which deals have no activity.
+- Writes a forecast report with suggested actions.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                | The agent answers                                                                                                                          | Saved in Salesforce |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Snapshot the pipeline for this quarter | For each stage, the number of deals, the total and the weighted total. Then one overall total.                                             | Nothing             |
+| What moved this period?                | Changes in stage, amount and close date, and how many deals were won and lost. Without field history tracking, it shows only closed deals. | Nothing             |
+| Build the forecast-change report       | What changed and why, the deals at risk, and actions for the manager.                                                                      | Nothing             |
+| What's the weather in Amsterdam?       | I can only help with the forecast.                                                                                                         | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                 | Component(s)                                       | Purpose                                                                                     |

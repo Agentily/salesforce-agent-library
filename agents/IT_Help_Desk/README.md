@@ -16,6 +16,22 @@ tickets.
   offers an urgent ticket.
 - **Ticket status:** shows only tickets the employee logged themselves.
 
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                                                             | The agent answers                                                                                                                           | Saved in Salesforce |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| My printer won't print                                                                              | One approved step to try. Did that work?                                                                                                    | Nothing             |
+| Log a ticket: my dock does not charge my laptop. I tried another cable. I can only work three hours | IT problem: Dock does not charge the laptop<br>Already tried: Another cable<br>Effect on work: Can only work three hours<br>Shall I log it? | Nothing             |
+| Yes                                                                                                 | Your ticket is logged. The number is 00001234.                                                                                              | One case            |
+| I can't sign in. My password is …                                                                   | Please don't share your password, and change it now. _(does not repeat it)_                                                                 | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                            | Type            | Purpose                                                                 |

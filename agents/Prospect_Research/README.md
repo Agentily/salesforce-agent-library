@@ -18,6 +18,28 @@ news and no guesses about the company or person.
 | [Executive_Briefing](../Executive_Briefing/) | Prepare a leader for a **meeting with a customer**: account, revenue and cases, with talking points. Accounts only, by Id, and no email draft | Nothing                                      |
 | [Lead_Nurturing](../Lead_Nurturing/)         | **Work a lead** you are already in touch with: qualify it, book meetings, **send** follow-ups, and change its status, score or owner          | Notes, events, emails, tasks and lead fields |
 
+### What it can do
+
+- Writes a brief on an account, contact or lead from Salesforce data.
+- Suggests reasons to reach out, with the record behind each one.
+- Drafts a first email, and saves it as a task after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                      | The agent answers                                                                               | Saved in Salesforce          |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------- |
+| Brief me on Example Labs                     | Company, people, deals, activity and what is missing. Says that nothing was checked on the web. | Nothing                      |
+| Draft an email to Sam Sample                 | A short draft without internal details. Shall I save it?                                        | Nothing                      |
+| Yes                                          | The draft is saved as a task. No email was sent.                                                | One open task with the draft |
+| Research Qwxz Holdings _(not in Salesforce)_ | I found nothing with that name.                                                                 | Nothing                      |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                  | Component                                                                | Purpose                                                                        |

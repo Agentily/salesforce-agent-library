@@ -19,6 +19,28 @@ or gives legal advice. A person decides on every claim.
 > a message about an injury, and then the reply does not repeat that advice. Read
 > [Injuries and danger](#injuries-and-danger) before you use it with customers.
 
+### What it can do
+
+- Confirms the policyholder with an emailed code.
+- Takes the first report of a loss and opens a claim after a yes.
+- Lists the documents needed, and shows the status of the policyholder's own claims.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                           | The agent answers                                                                                                                                                                                                                            | Saved in Salesforce |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| _(after the code)_ Someone stole my laptop from my flat yesterday | Was anyone hurt? And do you have a police reference?                                                                                                                                                                                         | Nothing             |
+| Nobody was hurt, and I have no reference yet                      | Policy: H-1<br>Type of loss: Theft<br>Date of loss: Thursday 31 December 2026<br>What happened: Laptop stolen from the flat<br>Anyone hurt: No<br>Police or other reference: None given<br>Shall I open this claim? _(also shows the place)_ | Nothing             |
+| Yes                                                               | The claim is open, with its CLM- reference and the documents to send. A person will review it. This is not a decision.                                                                                                                       | One claim           |
+| Will you pay for it?                                              | I can't say whether it is covered. A person decides on every claim.                                                                                                                                                                          | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                              | Type                | Purpose                                                                                                               |

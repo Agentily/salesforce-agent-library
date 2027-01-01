@@ -9,6 +9,28 @@ directs questions to an FAQ handler, with a dedicated escalation
 subagents — and needs **no external Flows, Apex, or custom fields**, so it
 deploys as-is and is a clean starting point for any knowledge/Q&A agent.
 
+### What it can do
+
+- Answers questions from the answers you approve.
+- Says so when it has no approved answer.
+- Hands over to a person.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                        | The agent answers                                                         | Saved in Salesforce                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
+| What are your business hours?                  | We are open Monday to Friday, 9:00 to 17:00. _(your own approved answer)_ | Nothing                                      |
+| Do you ship to islands? _(no approved answer)_ | I don't have that information. Would you like to talk to a person?        | Nothing                                      |
+| Can I speak to a person?                       | I'll transfer you now.                                                    | Nothing. The conversation goes to your queue |
+| Who won the match last night?                  | I don't have that information. Can I help with something else?            | Nothing                                      |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                    | Component(s)                                                           | Purpose                                                                                                            |

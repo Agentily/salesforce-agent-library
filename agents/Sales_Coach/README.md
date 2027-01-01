@@ -19,6 +19,28 @@ and it does not help with the strategy for a real deal. For that, see
 > criteria and the product facts with your own before sellers use it. The agent
 > says so while it uses a sample.
 
+### What it can do
+
+- Suggests what to practise next.
+- Plays a fictional buyer with objections you set up.
+- Gives feedback with your own words as evidence, and saves it after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                | The agent answers                                                             | Saved in Salesforce                |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------- |
+| What should I practise next?                           | Suggests a first discovery call, says why, and asks whether to start.         | Nothing                            |
+| How do you plan your shifts today? _(during the call)_ | Answers as the buyer, and raises an objection: spreadsheets work well enough. | Nothing                            |
+| End practice                                           | Feedback on each criterion, with what you said. Would you like to save it?    | Nothing                            |
+| Yes                                                    | Your practice session is saved.                                               | One practice session, owned by you |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                       | Type            | Purpose                                                                                               |

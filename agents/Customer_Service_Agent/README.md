@@ -16,6 +16,28 @@ creates or escalates a support case. It is the library's reference for a
 **realistic multi-action service workflow** combining Invocable Apex, several
 Flows, custom fields, and action chaining.
 
+### What it can do
+
+- Works out what kind of issue the customer has.
+- Looks for an article that helps.
+- Creates a case, or escalates one.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                     | The agent answers                                                                                              | Saved in Salesforce                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| My internet keeps disconnecting             | Treats it as a technical issue and looks for an article. If none fits, it says so and offers to create a case. | Nothing                                |
+| Please create a case for this               | I've created a case. Your case number is 00001234.                                                             | One case                               |
+| This is urgent, I've been down for two days | I've escalated your case.                                                                                      | The case is escalated, with the reason |
+| What's the best pizza place near me?        | I can't help with that. I can help with a service issue.                                                       | Nothing                                |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                              | Component(s)                                       | Purpose                                                                                       |

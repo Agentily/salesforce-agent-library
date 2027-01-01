@@ -18,6 +18,28 @@ It is the library's reference for the **verification-gate architecture pattern**
 (gated transitions via `available when` + `after_reasoning` transition) combined
 with Invocable Apex, Flow-backed actions, and the built-in `@utils.escalate`.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Explains the status of the customer's own cases.
+- Hands over to a person.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                  | The agent answers                                                  | Saved in Salesforce      |
+| -------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------ |
+| Hi, I need help with my account                          | What is the email address on your account?                         | Nothing                  |
+| sam@example.com                                          | I've sent a 6-digit code to your email. Please enter it here.      | The code, on the contact |
+| _(after the code)_ What is happening with case 00001234? | The status of that case and the updates published to the customer. | Nothing                  |
+| What about case 00009999? _(someone else's case)_        | I couldn't find that case on your account.                         | Nothing                  |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                        | Component(s)                                                                                           | Purpose                                                                                                                  |

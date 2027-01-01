@@ -18,6 +18,28 @@ a Flow action (`get_resort_hours`), plus routing, mutable variables, and guard
 subagents (off-topic / ambiguous). It complements `Verification_Agent`
 (flows-only) and `FAQ_Escalation_Agent` (no actions).
 
+### What it can do
+
+- Gives the weather at a fictional resort, from sample data.
+- Gives the opening hours of the spa, pool, gym and restaurant.
+- Hands over to a person.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                           | The agent answers                                                             | Saved in Salesforce |
+| --------------------------------- | ----------------------------------------------------------------------------- | ------------------- |
+| What's the weather on 12 January? | The lowest and highest temperature for 12 January 2027.                       | Nothing             |
+| When does the spa open on Monday? | The spa is open from 9:00 AM to 7:00 PM. Please book ahead at (555) 867-5309. | Nothing             |
+| And the pool?                     | The pool is open from 6:00 AM to 10:00 PM. You don't need to book.            | Nothing             |
+| Who is the president of France?   | I can only help with the weather and resort opening hours.                    | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                                            | Component(s)                                       | Purpose                                                                                                                        |

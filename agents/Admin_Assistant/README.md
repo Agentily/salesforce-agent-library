@@ -11,6 +11,28 @@ Answer common admin questions without clicking through Setup: _"Why can this
 person edit Cases?"_, _"Which custom fields on Account are empty?"_ and _"Who can
 modify all data?"_
 
+### What it can do
+
+- Explains what a user can do and which profile or permission set gives it.
+- Finds custom fields that are empty or rarely filled.
+- Lists users with powerful permissions.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                             | The agent answers                                                                                                                   | Saved in Salesforce |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Can Sam Sample edit Case?           | Yes. The access comes from the permission set "Support Extras".                                                                     | Nothing             |
+| Find unused fields on Account       | How many records were checked, then the empty and rarely filled fields. Adds that this is a hint, not proof that a field is unused. | Nothing             |
+| Which users have risky permissions? | The users, their powerful permissions, where each one comes from, and the last login.                                               | Nothing             |
+| Give Sam edit access to Case        | I can't make changes. I can only explain access.                                                                                    | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                | Component                                                        | Purpose                                                                                                                             |

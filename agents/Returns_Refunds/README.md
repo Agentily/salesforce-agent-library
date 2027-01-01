@@ -14,6 +14,28 @@ It never approves, promises, calculates or pays a refund. Each return request is
 a case, and a person decides on it. The agent also cannot make exceptions or
 cancel a return; it offers to transfer the customer to a person instead.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Checks whether a product can go back under your return policy.
+- Opens a return request after a yes, and shows its status.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                                                         | The agent answers                                                                               | Saved in Salesforce |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------- |
+| _(after the code)_ Return the lamp from order 00000101. Two of them are cracked | Order: 00000101<br>Product: Lamp<br>Quantity: 2<br>Reason: Cracked<br>Shall I open this return? | Nothing             |
+| Yes                                                                             | Your return request is case 00001234. A person decides on any refund.                           | One case            |
+| What is the status of my return?                                                | The product, the date and the status of the request.                                            | Nothing             |
+| Has my refund been paid?                                                        | The status doesn't show refunds. I can transfer you to a person.                                | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                   | Type                | Purpose                                                                                                             |

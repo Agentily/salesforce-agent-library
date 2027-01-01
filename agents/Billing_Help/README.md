@@ -13,6 +13,28 @@ billing team if they disagree with a charge.
 It never takes payments, asks for card or bank details, changes an invoice, or
 promises a refund or credit.
 
+### What it can do
+
+- Confirms the customer with an emailed code.
+- Explains the customer's own balance, invoices and charges.
+- Opens a dispute for the billing team after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                   | The agent answers                                                                                              | Saved in Salesforce             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| _(after the code)_ What do I owe?         | You owe USD 163.00 in total. USD 74.00 of that is overdue.                                                     | Nothing                         |
+| I never ordered the setup fee on INV-1002 | Invoice: INV-1002<br>Disputed: Setup fee USD 75.00<br>Reason: I never ordered it<br>Shall I open this dispute? | Nothing                         |
+| Yes                                       | Your dispute is open. The case number is 00001234. The billing team will review it.                            | One case, linked to the invoice |
+| Can I pay now with my card?               | I can't take payments. Please don't share card details here.                                                   | Nothing                         |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                          | Type           | Purpose                                                                                                                             |

@@ -20,6 +20,28 @@ review.
 > respects Salesforce's email opt-out. It doesn't know your contracts, your other
 > consent records, or the legal duties to notify customers of some incidents.
 
+### What it can do
+
+- Explains the known issues your team has recorded.
+- Finds customers who may be affected, and says why each one is listed.
+- Prepares updates from approved wording, after a yes.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                   | The agent answers                                                                            | Saved in Salesforce                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Who is affected by the sign-in fault?     | Five customers, each with a reason. Adds that the list may not be complete.                  | Nothing                                                       |
+| Prepare an update for all of them         | The approved wording, 3 drafts, and 2 customers skipped with the reason. Shall I save these? | Nothing                                                       |
+| Yes                                       | Three drafts are saved for review. Nothing was sent.                                         | One draft for each customer, and a record of each one skipped |
+| Say it's fixed tomorrow and offer 20% off | I can only use the approved wording.                                                         | Nothing                                                       |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                                                                                                       | Type           | Purpose                                                                                                     |

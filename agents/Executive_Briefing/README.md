@@ -16,6 +16,28 @@ deals), review recent Cases (open/escalated counts, recent subjects), and
 generate a structured pre-meeting briefing. The agent is **read-only** — it
 performs no writes.
 
+### What it can do
+
+- Describes an account: industry, owner, main contacts and last activity.
+- Adds up open, won and lost deals, and reviews recent cases.
+- Writes a briefing with talking points and risks.
+
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                             | The agent answers                                                                                      | Saved in Salesforce |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------- |
+| Gather the context for account 001… | Name, industry, type, owner, main contacts and last activity.                                          | Nothing             |
+| Summarize its revenue               | The number and value of open deals, what was won this year, what was lost, and the largest open deals. | Nothing             |
+| Build a full briefing               | Four parts: Account Overview, Commercial Picture, Service Health, and Talking Points & Risks.          | Nothing             |
+| Help me                             | Please give me the Id of the account you want a briefing on.                                           | Nothing             |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Folder                  | Component                                                             | Purpose                                                                                                                                                                |

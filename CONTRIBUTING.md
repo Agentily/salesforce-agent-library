@@ -65,16 +65,19 @@ confirming before saving, and reporting only what an action returned.
 
 Every `agents/<name>/README.md` must contain these sections:
 
-1. **Purpose** — what the agent does, in 2–3 sentences.
-2. **Components** — table of every folder/component and why it exists.
-3. **External Dependencies** — org prerequisites that are not in the package
+1. **Purpose** — what the agent does, in 2–3 sentences, and a short list of
+   what it can do.
+2. **Examples** — a table of what the user says, what the agent answers and what
+   it saves. Include a request it refuses. Use made-up names.
+3. **Components** — table of every folder/component and why it exists.
+4. **External Dependencies** — org prerequisites that are not in the package
    (channels, settings, users, licenses). Write "None" if none.
-4. **Deploy** — the exact `sf project deploy start -d agents/<name>` command.
-5. **Post-Deploy Configuration** — org-specific values to set after deploy
+5. **Deploy** — the exact `sf project deploy start -d agents/<name>` command.
+6. **Post-Deploy Configuration** — org-specific values to set after deploy
    (agent user, channel wiring, activation steps).
-6. **Testing** — how to verify the agent works (test spec, preview script,
+7. **Testing** — how to verify the agent works (test spec, preview script,
    or manual steps).
-7. **Owner** — team or person accountable for the agent.
+8. **Owner** — team or person accountable for the agent.
 
 ## 3. Contribution Checklist
 
@@ -88,7 +91,7 @@ every box:
 - [ ] All flows, fields, Apex, and permission sets the agent references are
       inside the agent folder
 - [ ] External dependencies are declared in the agent README (or "None")
-- [ ] Agent README follows the template (all 7 sections)
+- [ ] Agent README follows the template (all 8 sections)
 - [ ] Root `README.md` agent index has a row for this agent
 - [ ] No credentials, tokens, personal data, or customer data in any file
 - [ ] Org-specific values (usernames, endpoints) are documented as
@@ -152,7 +155,7 @@ npm run prettier   # auto-fix formatting
 
 | #   | Rule                                                                                                                                                                                                                                                 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | README present with all 7 required sections                                                                                                                                                                                                          |
+| 1   | README present with all 8 required sections                                                                                                                                                                                                          |
 | 2   | Agent Script source (`.agent`) present under `aiAuthoringBundles/`                                                                                                                                                                                   |
 | 3   | Agent listed in the root README index                                                                                                                                                                                                                |
 | 4   | Only known SFDX type folders at the agent root                                                                                                                                                                                                       |

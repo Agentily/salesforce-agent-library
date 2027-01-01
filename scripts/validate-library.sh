@@ -62,7 +62,7 @@ for dir in agents/*/; do
   # 1. README present and follows the template
   if [ -f "$dir/README.md" ]; then
     ok "README.md exists"
-    for section in "## Purpose" "## Components" "## External Dependencies" \
+    for section in "## Purpose" "## Examples" "## Components" "## External Dependencies" \
                    "## Deploy" "## Post-Deploy Configuration" "## Testing" "## Owner"; do
       if grep -q "^$section" "$dir/README.md"; then
         ok "README has '$section'"

@@ -13,6 +13,22 @@ approve, and logs leave requests for the person using it.
 - **Private matters:** does not discuss other employees. Complaints, health and
   pay go to your HR contact.
 
+## Examples
+
+What you say, what the agent answers, and what it saves. The names and numbers
+are made up, and the wording differs from one conversation to the next. First
+check [what your org needs](#external-dependencies) and
+[what to set up](#post-deploy-configuration).
+
+| You say                                 | The agent answers                                                                                            | Saved in Salesforce      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| How many days of annual leave do I get? | Your own approved answer, with nothing added.                                                                | Nothing                  |
+| Annual leave from 11 to 15 January 2027 | Annual leave, Mon 11 Jan 2027 to Fri 15 Jan 2027 (5 weekdays, public holidays not deducted). Shall I log it? | Nothing                  |
+| Yes                                     | Logged, not yet approved. A task was created for your manager, who decides on it.                            | One task for the manager |
+| Unpaid leave on 30 February 2027        | That date isn't valid.                                                                                       | Nothing                  |
+
+More conversations to try are in [TEST-SCRIPT.md](TEST-SCRIPT.md).
+
 ## Components
 
 | Component                               | Type           | Purpose                                                     |

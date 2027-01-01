@@ -94,7 +94,7 @@ Deploy only to a non-production sandbox, scratch, dev, or demo org.
 
 ## Testing
 
-- **Apex unit tests:** `sf apex run test --tests EB_AccountContextTest --tests EB_RevenueRollupTest --tests EB_RecentCasesTest` — 11 tests, all passing; EB classes at 88–89% coverage.
+- **Apex unit tests:** `sf apex run test --tests EB_AccountContextTest --tests EB_RevenueRollupTest --tests EB_RecentCasesTest` — 12 tests, all passing; EB classes at 88–89% coverage.
 - **Conversational preview:** `sf agent preview --api-name Executive_Briefing --target-org <alias>` (or `--authoring-bundle Executive_Briefing --use-live-actions`). See `TEST-SCRIPT.md` for a full walkthrough.
 
 ## Owner

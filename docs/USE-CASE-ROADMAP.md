@@ -1,13 +1,7 @@
 # Roadmap
 
-The library has **32 agents** you can use now, listed in the
-[README](../README.md#agents). **1 more is planned**, listed below.
-
-## Planned agent
-
-| Agent         | Who uses it | What it does                                                  |
-| ------------- | ----------- | ------------------------------------------------------------- |
-| Quote Builder | Sales       | Prepares a draft quote from your products and prices to check |
+The library has **33 agents** you can use now, listed in the
+[README](../README.md#agents). No other agent is planned at the moment.
 
 ## How we choose agents
 
@@ -19,7 +13,6 @@ Each idea is scored 1 to 5 on three things, and the scores are added:
 
 The scores are our judgement, informed by the evidence below. They are not
 survey results. No source we found ranks individual agent use cases by return.
-The planned agent has not been scored yet.
 
 ## Evidence
 

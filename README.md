@@ -29,6 +29,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [Lead_Nurturing](agents/Lead_Nurturing/)                         | Sales             | Qualifies leads, books meetings, drafts and sends approved follow-ups, and updates status and score.                                                                                                      |
 | [Prospect_Research](agents/Prospect_Research/)                   | Sales             | Briefs a seller on an account, contact or lead from Salesforce data only, suggests reasons to reach out, and drafts a first email to save as a task. Never sends email.                                   |
 | [Opportunity_Strategy](agents/Opportunity_Strategy/)             | Sales             | Reviews a deal, compares it with similar wins, and suggests a plan and next steps.                                                                                                                        |
+| [Quote_Builder](agents/Quote_Builder/)                           | Sales             | Looks up list prices, prepares a quote for an open deal from your price book within your discount limit, and saves it as a draft once the seller confirms. Never sends it.                                |
 | [Sales_Coach](agents/Sales_Coach/)                               | Sales             | Role-plays a sales call with a fictional buyer, gives feedback against your own playbook with quotes as evidence, and saves private practice sessions once the seller confirms. Not a performance review. |
 | [Forecast_Review](agents/Forecast_Review/)                       | Sales managers    | Explains how the pipeline moved over a period and where the risk is. Read-only.                                                                                                                           |
 | [Customer_Renewal](agents/Customer_Renewal/)                     | Account teams     | Finds contracts about to expire, checks account health, and creates a renewal opportunity once you confirm.                                                                                               |
@@ -44,7 +45,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [IT_Help_Desk](agents/IT_Help_Desk/)                             | Employees         | Troubleshoots common IT problems from approved steps, logs IT tickets and access requests after a clear yes, and shows employees their own tickets.                                                       |
 | [Recruiting_Coordinator](agents/Recruiting_Coordinator/)         | HR and recruiting | Shows openings, applications and interviews, schedules interviews once you confirm, and drafts candidate replies and updates. Never judges candidates and never sends anything.                           |
 
-**32 agents are available now**, and 1 more is planned. See the
+**33 agents are available now.** How we choose new ones is in the
 [roadmap](docs/USE-CASE-ROADMAP.md).
 
 ## What has been tested
@@ -52,7 +53,7 @@ needs. Nothing in here is tied to a particular org or company.
 As of January 2027, against a Developer Edition org:
 
 - Every agent passed a check-only deployment, its Agent Script compiled, and all
-  891 bundled Apex tests passed.
+  906 bundled Apex tests passed.
 - Every agent was also tested in live conversations with real actions, including
   the prompt templates. The tests covered normal requests, off-topic questions
   and, for the agents that save after confirmation, saying yes, saying no and

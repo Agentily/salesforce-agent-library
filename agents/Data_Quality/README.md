@@ -84,7 +84,7 @@ Deploy only to a non-production sandbox, scratch, or dev org.
 
 ## Testing
 
-- Apex: `sf apex run test --tests DQ_DuplicateScanTest --tests DQ_CompletenessScanTest --tests DQ_RemediateTest --result-format human` (15 tests).
+- Apex: `sf apex run test --tests DQ_DuplicateScanTest --tests DQ_CompletenessScanTest --tests DQ_RemediateTest --result-format human` (17 tests).
 - Conversational: `sf agent preview --api-name Data_Quality --use-live-actions` and walk the flow in `TEST-SCRIPT.md`.
 - Saving needs a clear yes. How this works: [Design patterns](../../docs/DESIGN-PATTERNS.md#saving-needs-a-clear-yes).
 

@@ -44,7 +44,7 @@ Used by `Lead_Nurturing`, `Opportunity_Strategy`, `Customer_Renewal`,
 `Prospect_Research`, `Website_Lead_Concierge`, `Proactive_Service_Outreach`,
 `Complaint_Handling`, `Recruiting_Coordinator`, `Sales_Coach`,
 `Warranty_Registration`, `Insurance_Claim_Intake`, `Partner_Deal_Registration`,
-`Order_Management` and `Public_Service_Requests` before they save
+`Order_Management`, `Quote_Builder` and `Public_Service_Requests` before they save
 a record or send an email.
 Qualification and summary notes in `Lead_Nurturing` are the exception: they are
 saved as soon as the user asks.

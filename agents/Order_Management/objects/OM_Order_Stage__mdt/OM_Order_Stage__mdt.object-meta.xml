@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Order Stage</label><pluralLabel>Order Stages</pluralLabel><description
+  >What the Order Management agent says about each order status, and which change requests it may take. Add one record for each order status you use.</description><visibility
+  >Public</visibility></CustomObject>

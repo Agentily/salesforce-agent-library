@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Order_Change_Product__c</fullName>
+<label>Order Change Product</label>
+<description
+  >Order product whose quantity the customer asked to change.</description>
+<inlineHelpText
+  >Order product whose quantity the customer asked to change.</inlineHelpText>
+<type>Lookup</type><referenceTo>OrderItem</referenceTo><relationshipLabel
+  >Order Change Requests</relationshipLabel><relationshipName
+  >Order_Change_Requests</relationshipName><deleteConstraint
+  >SetNull</deleteConstraint>
+</CustomField>

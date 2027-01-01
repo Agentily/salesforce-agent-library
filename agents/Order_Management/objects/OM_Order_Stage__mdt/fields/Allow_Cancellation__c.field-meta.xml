@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Allow_Cancellation__c</fullName>
+<label>Allow Cancellation</label>
+<description
+  >Whether customers may ask to cancel the order while it has this status.</description>
+<inlineHelpText
+  >Whether customers may ask to cancel the order while it has this status.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Checkbox</type><defaultValue>false</defaultValue>
+</CustomField>

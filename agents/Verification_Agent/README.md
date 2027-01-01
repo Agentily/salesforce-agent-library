@@ -83,10 +83,10 @@ sf agent publish authoring-bundle --api-name Verification_Agent -o <your-org-ali
   access to `Verification_Code__c`, or replace it with your identity provider.
 - If several Contacts share an email address, the first match is used. Make
   Contact emails unique before relying on this gate.
-- Nine agents ship identical copies of the three OTP flows and `OtpGenerator`, so
+- Ten agents ship identical copies of the three OTP flows and `OtpGenerator`, so
   they can be deployed to one org: this one, `Appointment_Booking`,
   `Billing_Help`, `Cancellation_Retention`, `Case_Resolution_Agent`,
-  `Insurance_Claim_Intake`, `Partner_Deal_Registration`, `Returns_Refunds` and
+  `Insurance_Claim_Intake`, `Order_Management`, `Partner_Deal_Registration`, `Returns_Refunds` and
   `Warranty_Registration`.
 
 ## Testing

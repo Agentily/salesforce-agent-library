@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Allow_Quantity_Change__c</fullName>
+<label>Allow Quantity Change</label>
+<description
+  >Whether customers may ask for another quantity while the order has this status.</description>
+<inlineHelpText
+  >Whether customers may ask for another quantity while the order has this status.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Checkbox</type><defaultValue>false</defaultValue>
+</CustomField>

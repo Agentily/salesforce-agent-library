@@ -14,6 +14,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [Verification_Agent](agents/Verification_Agent/)                 | Customers         | Confirms who the customer is with an emailed one-time code before giving any help. A starting point for other service agents.                                                                             |
 | [Case_Resolution_Agent](agents/Case_Resolution_Agent/)           | Customers         | Verifies the customer by email code, shows the status of their own cases, and hands over to a person when needed.                                                                                         |
 | [Customer_Service_Agent](agents/Customer_Service_Agent/)         | Customers         | Classifies an issue, suggests an article, then creates or escalates a case. Article search returns sample data until you connect your own.                                                                |
+| [Order_Management](agents/Order_Management/)                     | Customers         | Verifies the customer by email code, shows their own orders and delivery details, and sends a request to change or cancel an order once they confirm. A person decides on every request.                  |
 | [Returns_Refunds](agents/Returns_Refunds/)                       | Customers         | Verifies the customer by email code, checks whether a product can be returned, opens a return request once they confirm, and shows its status. A person decides on every refund.                          |
 | [Billing_Help](agents/Billing_Help/)                             | Customers         | Verifies the customer by email code, explains their own charges and balance, and opens a billing dispute once they confirm. Never takes payments or promises credits.                                     |
 | [Appointment_Booking](agents/Appointment_Booking/)               | Customers         | Verifies the customer by email code, then books, moves and cancels their own appointments on one calendar once they confirm.                                                                              |
@@ -43,7 +44,7 @@ needs. Nothing in here is tied to a particular org or company.
 | [IT_Help_Desk](agents/IT_Help_Desk/)                             | Employees         | Troubleshoots common IT problems from approved steps, logs IT tickets and access requests after a clear yes, and shows employees their own tickets.                                                       |
 | [Recruiting_Coordinator](agents/Recruiting_Coordinator/)         | HR and recruiting | Shows openings, applications and interviews, schedules interviews once you confirm, and drafts candidate replies and updates. Never judges candidates and never sends anything.                           |
 
-**31 agents are available now**, and 2 more are planned. See the
+**32 agents are available now**, and 1 more is planned. See the
 [roadmap](docs/USE-CASE-ROADMAP.md).
 
 ## What has been tested
@@ -51,12 +52,12 @@ needs. Nothing in here is tied to a particular org or company.
 As of January 2027, against a Developer Edition org:
 
 - Every agent passed a check-only deployment, its Agent Script compiled, and all
-  872 bundled Apex tests passed.
+  891 bundled Apex tests passed.
 - Every agent was also tested in live conversations with real actions, including
   the prompt templates. The tests covered normal requests, off-topic questions
   and, for the agents that save after confirmation, saying yes, saying no and
   changing the subject.
-- **Not confirmed:** that emails arrive. Nine agents verify customers with a code
+- **Not confirmed:** that emails arrive. Ten agents verify customers with a code
   sent by email, and that email step was skipped in their live conversations. See
   [email settings](docs/DESIGN-PATTERNS.md#email).
 - **Not tested:** publishing the agents and using them on a real channel, such as
@@ -98,8 +99,8 @@ and an org with Agentforce turned on.
 > **Deploying more than one?** Some agents ship their own copy of a shared part.
 > `Verification_Agent`, `Case_Resolution_Agent`, `Returns_Refunds`,
 > `Billing_Help`, `Appointment_Booking`, `Cancellation_Retention`,
-> `Warranty_Registration`, `Insurance_Claim_Intake` and
-> `Partner_Deal_Registration` include the same verification flows, so in one org they share a single copy, and changing it
+> `Warranty_Registration`, `Insurance_Claim_Intake`, `Partner_Deal_Registration`
+> and `Order_Management` include the same verification flows, so in one org they share a single copy, and changing it
 > affects all of them. `Billing_Help` and `Collections_Assistant` share the same
 > invoice objects.
 

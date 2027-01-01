@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Tracking_Number__c</fullName>
+<label>Tracking Number</label>
+<description
+  >Tracking number of the delivery. The Order Management agent shows it to the customer.</description>
+<inlineHelpText
+  >Tracking number of the delivery. The Order Management agent shows it to the customer.</inlineHelpText>
+<type>Text</type><length>80</length>
+</CustomField>

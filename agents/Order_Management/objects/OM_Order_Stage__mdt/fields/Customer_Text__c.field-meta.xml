@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Customer_Text__c</fullName>
+<label>Customer Text</label>
+<description
+  >What the agent tells the customer about this status. Do not put internal notes here.</description>
+<inlineHelpText
+  >What the agent tells the customer about this status. Do not put internal notes here.</inlineHelpText>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Text</type><length>255</length><required>true</required><unique
+  >false</unique>
+</CustomField>

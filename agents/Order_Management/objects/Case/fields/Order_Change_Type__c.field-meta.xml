@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Order_Change_Type__c</fullName>
+<label>Order Change Type</label>
+<description
+  >What the customer asked to change. A case with a value here is an order change request of the Order Management agent.</description>
+<inlineHelpText
+  >What the customer asked to change. A case with a value here is an order change request of the Order Management agent.</inlineHelpText>
+<type>Text</type><length>40</length>
+</CustomField>

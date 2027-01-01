@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Candidate_Email__c</fullName>
+    <description
+  >Where a person sends messages to the candidate. The agent never shows or uses it. Personal data.</description>
+    <label>Candidate Email</label>
+    <type>Email</type>
+</CustomField>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+    <label>Sample: several jobs</label>
+    <protected>false</protected>
+    <values>
+        <field>Question__c</field>
+        <value xsi:type="xsd:string">Can I apply for more than one job?</value>
+    </values>
+    <values>
+        <field>Answer__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Yes. Please send a separate application for each job.</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Is_Sample__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

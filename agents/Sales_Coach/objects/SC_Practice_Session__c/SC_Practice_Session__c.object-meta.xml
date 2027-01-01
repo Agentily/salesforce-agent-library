@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>Practice Session</label>
+<pluralLabel>Practice Sessions</pluralLabel>
+<description
+  >One saved practice call of a seller, from the Sales_Coach agent: scenario, date, levels and short AI feedback. For the seller's own learning. Not a performance review. Private.</description>
+<nameField>
+<label>Session Number</label>
+<type>AutoNumber</type>
+<displayFormat>PS-{00000}</displayFormat>
+</nameField>
+<sharingModel>Private</sharingModel>
+<deploymentStatus>Deployed</deploymentStatus>
+<visibility>Public</visibility>
+<enableActivities>false</enableActivities>
+<enableHistory>false</enableHistory>
+<enableReports>false</enableReports>
+<enableSearch>false</enableSearch>
+</CustomObject>

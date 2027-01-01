@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Job_Opening__c</fullName>
+    <description>The opening this person applied for.</description>
+    <label>Job Opening</label>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <referenceTo>RC_Job_Opening__c</referenceTo>
+    <relationshipLabel>Job Applications</relationshipLabel>
+    <relationshipName>RC_Applications</relationshipName>
+    <required>true</required>
+    <type>Lookup</type>
+</CustomField>

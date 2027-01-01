@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Sample_Deadlines__c</fullName><label>Sample Deadlines</label><description
+  >The due dates came from the packaged sample settings, not from your own rules.</description><type
+  >Checkbox</type><defaultValue>false</defaultValue></CustomField>

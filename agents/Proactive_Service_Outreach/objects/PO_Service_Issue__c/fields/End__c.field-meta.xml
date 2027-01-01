@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >End__c</fullName><label>End</label><description
+  >When the issue ended. Blank while it continues. Cases created after this do not match the keyword.</description><type
+  >DateTime</type><required>false</required></CustomField>

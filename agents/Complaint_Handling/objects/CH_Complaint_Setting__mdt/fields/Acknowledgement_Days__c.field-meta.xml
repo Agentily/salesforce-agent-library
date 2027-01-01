@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Acknowledgement_Days__c</fullName><label
+  >Acknowledgement Days</label><description
+  >Days to acknowledge a complaint, counted from the day after it was received.</description><fieldManageability
+  >SubscriberControlled</fieldManageability><type>Number</type><precision
+  >3</precision><scale>0</scale><required>true</required></CustomField>

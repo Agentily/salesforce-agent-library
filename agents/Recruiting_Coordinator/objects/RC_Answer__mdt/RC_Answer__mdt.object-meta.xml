@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Approved answers to questions from candidates. The Recruiting Coordinator agent drafts replies only from these and from the facts of a job opening.</description>
+    <label>Recruiting Approved Answer</label>
+    <pluralLabel>Recruiting Approved Answers</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

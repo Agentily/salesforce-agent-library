@@ -1,22 +1,18 @@
 # Roadmap
 
-The library has **23 agents** you can use now, listed in the
-[README](../README.md#agents). **10 more are planned**, listed below.
+The library has **27 agents** you can use now, listed in the
+[README](../README.md#agents). **6 more are planned**, listed below.
 
 ## Planned agents
 
 Ranked in December 2026. Ties are listed in the order we would build them.
 
-| #   | Agent                           | Who uses it   | What it does                                                                  | Demand | Gap | Fit | Total |
-| --- | ------------------------------- | ------------- | ----------------------------------------------------------------------------- | ------ | --- | --- | ----- |
-| 1   | Proactive Service Outreach      | Service teams | Finds customers affected by an issue, drafts approved updates                 | 5      | 4   | 3   | 12    |
-| 2   | Complaint Handling              | Service teams | Logs complaints, tracks deadlines, drafts responses for review                | 3      | 4   | 5   | 12    |
-| 3   | Recruiting Coordinator          | HR            | Answers candidates, schedules interviews, drafts updates; never scores people | 4      | 4   | 4   | 12    |
-| 4   | Sales Coach                     | Sellers       | Role-plays calls, scores against your playbook, supports onboarding           | 4      | 3   | 5   | 12    |
-| 5   | Warranty & Product Registration | Customers     | Registers products, checks cover, opens claims                                | 3      | 4   | 4   | 11    |
-| 6   | Insurance Claim Intake          | Policyholders | Collects first notice of loss, lists documents, opens the claim               | 4      | 3   | 4   | 11    |
-| 7   | Partner Deal Registration       | Partners      | Checks conflicts, registers the deal, reports status                          | 3      | 4   | 4   | 11    |
-| 8   | Public Service Requests         | Residents     | Takes requests, checks required details, gives status                         | 3      | 4   | 4   | 11    |
+| #   | Agent                           | Who uses it   | What it does                                                    | Demand | Gap | Fit | Total |
+| --- | ------------------------------- | ------------- | --------------------------------------------------------------- | ------ | --- | --- | ----- |
+| 1   | Warranty & Product Registration | Customers     | Registers products, checks cover, opens claims                  | 3      | 4   | 4   | 11    |
+| 2   | Insurance Claim Intake          | Policyholders | Collects first notice of loss, lists documents, opens the claim | 4      | 3   | 4   | 11    |
+| 3   | Partner Deal Registration       | Partners      | Checks conflicts, registers the deal, reports status            | 3      | 4   | 4   | 11    |
+| 4   | Public Service Requests         | Residents     | Takes requests, checks required details, gives status           | 3      | 4   | 4   | 11    |
 
 **Order Management** and **Quote Builder** are also planned. They have not been
 scored yet.

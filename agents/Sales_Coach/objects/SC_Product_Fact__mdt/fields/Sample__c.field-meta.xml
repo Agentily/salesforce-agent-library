@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Sample__c</fullName>
+<label>Fictional Sample</label>
+<description
+  >Ticked for the fictional samples in the package. The agent then says that the content is not the company's own. Untick it on your own records.</description>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<defaultValue>false</defaultValue>
+<type>Checkbox</type>
+</CustomField>

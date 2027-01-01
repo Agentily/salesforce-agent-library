@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Product__c</fullName><label>Product</label><description
+  >The affected product. Customers match through an asset of this product, or an open case on such an asset.</description><type
+  >Lookup</type><referenceTo>Product2</referenceTo><relationshipLabel
+  >Service Issues</relationshipLabel><relationshipName
+  >PO_Service_Issues</relationshipName><required
+  >false</required><deleteConstraint>SetNull</deleteConstraint></CustomField>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>Sales Coach Access</label>
+<description
+  >For sellers who use the Sales Coach agent: read the practice content, and create and read their own practice sessions.</description>
+<hasActivationRequired>false</hasActivationRequired>
+<classAccesses><apexClass>SC_AssessCall</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_GetPlaybook</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_ListScenarios</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_LogTurn</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_MyProgress</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_PrepareSave</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_SaveSession</apexClass><enabled
+    >true</enabled></classAccesses>
+<classAccesses><apexClass>SC_StartPractice</apexClass><enabled
+    >true</enabled></classAccesses>
+<customMetadataTypeAccesses><enabled>true</enabled><name
+    >SC_Criterion__mdt</name></customMetadataTypeAccesses>
+<customMetadataTypeAccesses><enabled>true</enabled><name
+    >SC_Product_Fact__mdt</name></customMetadataTypeAccesses>
+<customMetadataTypeAccesses><enabled>true</enabled><name
+    >SC_Scenario__mdt</name></customMetadataTypeAccesses>
+<fieldPermissions><editable>true</editable><field
+    >SC_Practice_Session__c.Feedback__c</field><readable
+    >true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field
+    >SC_Practice_Session__c.Levels__c</field><readable
+    >true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field
+    >SC_Practice_Session__c.Not_Shown_Count__c</field><readable
+    >true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field
+    >SC_Practice_Session__c.Partly_Shown_Count__c</field><readable
+    >true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field
+    >SC_Practice_Session__c.Shown_Count__c</field><readable
+    >true</readable></fieldPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete
+    >false</allowDelete><allowEdit>false</allowEdit><allowRead
+    >true</allowRead><modifyAllRecords>false</modifyAllRecords><object
+    >SC_Practice_Session__c</object><viewAllRecords
+    >false</viewAllRecords></objectPermissions>
+</PermissionSet>

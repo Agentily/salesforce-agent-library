@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Path_Order__c</fullName>
+<label>Path Order</label>
+<description
+  >Position in the practice path. The agent suggests the lowest number the seller has no saved session for.</description>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>Number</type>
+<required>false</required>
+<precision>4</precision>
+<scale>0</scale>
+</CustomField>

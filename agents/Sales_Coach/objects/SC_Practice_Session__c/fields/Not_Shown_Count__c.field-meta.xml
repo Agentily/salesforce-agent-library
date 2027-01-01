@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Not_Shown_Count__c</fullName>
+<label>Not Shown</label>
+<description
+  >Number of criteria that were not shown. Counted by Apex.</description>
+<type>Number</type>
+<required>false</required>
+<precision>4</precision>
+<scale>0</scale>
+</CustomField>

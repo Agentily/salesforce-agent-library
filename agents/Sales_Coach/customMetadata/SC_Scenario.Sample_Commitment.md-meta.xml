@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>SAMPLE: Asking for a commitment</label>
+<protected>false</protected>
+<values>
+<field>Path_Order__c</field>
+<value xsi:type="xsd:double">30.0</value>
+</values>
+<values>
+<field>Active__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Sample__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Summary__c</field>
+<value
+      xsi:type="xsd:string"
+    >Call after a good trial of Sample Scheduler. The buyer is happy but keeps putting off the decision.</value>
+</values>
+<values>
+<field>Seller_Goal__c</field>
+<value
+      xsi:type="xsd:string"
+    >Find out what is holding the decision back, and agree on a clear next step with a date and the people needed.</value>
+</values>
+<values>
+<field>Buyer_Name__c</field>
+<value xsi:type="xsd:string">Kim Sample</value>
+</values>
+<values>
+<field>Opening_Line__c</field>
+<value
+      xsi:type="xsd:string"
+    >Hi, good to hear from you. The trial went fine. I just have not got round to the next step.</value>
+</values>
+<values>
+<field>Buyer_Profile__c</field>
+<value
+      xsi:type="xsd:string"
+    >Kim Sample is the head of human resources at Example Hotels, a fictional company with 8 hotels.
+Situation: the trial went well. Kim has not told the works council yet and is nervous about that talk. Kim shares this only when asked what is holding things back.
+Style: warm, polite, avoids saying no. Gives vague answers such as "soon" until asked for something specific.
+Reacts badly to made-up deadlines. Agrees to a date if the seller offers help with the works council.</value>
+</values>
+<values>
+<field>Objections__c</field>
+<value
+      xsi:type="xsd:string"
+    >Let us talk again in a few months, when it is quieter.
+I would need to involve some more people first.
+What happens if the staff do not like it?</value>
+</values>
+</CustomMetadata>

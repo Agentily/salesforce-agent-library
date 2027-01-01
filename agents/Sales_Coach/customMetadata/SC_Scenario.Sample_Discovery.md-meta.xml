@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>SAMPLE: First discovery call</label>
+<protected>false</protected>
+<values>
+<field>Path_Order__c</field>
+<value xsi:type="xsd:double">10.0</value>
+</values>
+<values>
+<field>Active__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Sample__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Summary__c</field>
+<value
+      xsi:type="xsd:string"
+    >First call with an operations manager who asked for information about Sample Scheduler.</value>
+</values>
+<values>
+<field>Seller_Goal__c</field>
+<value
+      xsi:type="xsd:string"
+    >Find out how they plan shifts today and what it costs them, and agree on a next step.</value>
+</values>
+<values>
+<field>Buyer_Name__c</field>
+<value xsi:type="xsd:string">Dana Sample</value>
+</values>
+<values>
+<field>Opening_Line__c</field>
+<value
+      xsi:type="xsd:string"
+    >Hello, this is Dana. I have about ten minutes. What is this about?</value>
+</values>
+<values>
+<field>Buyer_Profile__c</field>
+<value
+      xsi:type="xsd:string"
+    >Dana Sample is the operations manager of Example Care Group, a fictional company with 12 sites and 300 shift workers.
+Situation: shifts are planned in spreadsheets. Each site manager spends about a day a week on it. Last month two shifts had nobody, and a manager had to drive in. Dana shares this only when asked about it.
+Decides with: the finance director. Time frame: before the summer holidays. Dana mentions these only when asked.
+Style: friendly, direct, short of time. Gets impatient with long product talk before any question about the business.
+Agrees to a next step if the seller asked good questions and proposes a date.</value>
+</values>
+<values>
+<field>Objections__c</field>
+<value
+      xsi:type="xsd:string"
+    >We already have spreadsheets, and they work well enough.
+I am worried that our site managers will not use yet another tool.
+I have no budget for this before the next quarter.</value>
+</values>
+</CustomMetadata>

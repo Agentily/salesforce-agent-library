@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+    <label>Sample: adjustments</label>
+    <protected>false</protected>
+    <values>
+        <field>Question__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Can I ask for an adjustment for my interview?</value>
+    </values>
+    <values>
+        <field>Answer__c</field>
+        <value
+      xsi:type="xsd:string"
+    >Yes. Tell us what would help you take part, and we will do what we can to arrange it. You do not need to give a reason.</value>
+    </values>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Is_Sample__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

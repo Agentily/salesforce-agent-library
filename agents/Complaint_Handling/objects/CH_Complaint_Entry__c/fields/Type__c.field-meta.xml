@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Type__c</fullName><label>Type</label><description
+  >What the entry is. Drafts are never sent by the agent.</description><type
+  >Picklist</type><required>true</required><valueSet><restricted
+    >true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName
+        >Note</fullName><default>false</default><label
+        >Note</label></value><value><fullName
+        >Draft Acknowledgement</fullName><default>false</default><label
+        >Draft Acknowledgement</label></value><value><fullName
+        >Draft Response</fullName><default>false</default><label
+        >Draft Response</label></value></valueSetDefinition></valueSet></CustomField>

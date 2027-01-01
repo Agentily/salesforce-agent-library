@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Complaint Entry</label><pluralLabel>Complaint Entries</pluralLabel>
+<description
+  >One note or saved draft on a complaint, added by the Complaint_Handling agent after the user agreed. Entries are only added, so earlier drafts stay readable. People who can see the complaint can see its entries.</description>
+<nameField><label>Entry Number</label><type>AutoNumber</type><displayFormat
+    >CE-{00000}</displayFormat></nameField>
+<sharingModel>ControlledByParent</sharingModel><deploymentStatus
+  >Deployed</deploymentStatus><visibility>Public</visibility><enableActivities
+  >false</enableActivities><enableHistory>false</enableHistory><enableReports
+  >true</enableReports><enableSearch>false</enableSearch></CustomObject>

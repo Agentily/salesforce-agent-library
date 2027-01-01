@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hiring_Manager__c</fullName>
+    <description
+  >The person who decides on this opening. Shown to recruiters, never put in a message to a candidate.</description>
+    <label>Hiring Manager</label>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Job Openings</relationshipLabel>
+    <relationshipName>RC_Job_Openings</relationshipName>
+    <type>Lookup</type>
+</CustomField>

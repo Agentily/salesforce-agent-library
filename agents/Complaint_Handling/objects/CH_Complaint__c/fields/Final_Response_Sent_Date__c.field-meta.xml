@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Final_Response_Sent_Date__c</fullName><label
+  >Final Response Sent Date</label><description
+  >Day a person sent the final response. Filled in by that person, never by the agent. Needed to close the complaint.</description><trackHistory
+  >true</trackHistory><type>Date</type></CustomField>

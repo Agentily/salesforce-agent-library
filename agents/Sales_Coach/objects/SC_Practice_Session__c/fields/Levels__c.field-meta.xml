@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Levels__c</fullName>
+<label>Levels</label>
+<description
+  >One line for each criterion: key, name and level. Written by the agent; used to show progress.</description>
+<type>LongTextArea</type>
+<length>8000</length>
+<visibleLines>6</visibleLines>
+</CustomField>

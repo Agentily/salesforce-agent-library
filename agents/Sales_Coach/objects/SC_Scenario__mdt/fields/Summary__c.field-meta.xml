@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Summary__c</fullName>
+<label>Summary</label>
+<description
+  >What the call is about, in one or two sentences. Sellers see it in the list.</description>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>TextArea</type>
+<required>true</required>
+</CustomField>

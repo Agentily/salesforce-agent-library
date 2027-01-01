@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Internal_Summary__c</fullName><label>Internal Summary</label><description
+  >What is known inside the company. Shown to service reps only and never used in a customer draft.</description><type
+  >LongTextArea</type><length>4000</length><visibleLines
+  >4</visibleLines></CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Skip_Reason__c</fullName><label>Skip Reason</label><description
+  >Why no draft was written for this customer.</description><type
+  >Picklist</type><required>false</required><valueSet><restricted
+    >true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName
+        >Opted out of email</fullName><default>false</default><label
+        >Opted out of email</label></value><value><fullName
+        >No email address</fullName><default>false</default><label
+        >No email address</label></value></valueSetDefinition></valueSet></CustomField>

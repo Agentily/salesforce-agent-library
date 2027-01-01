@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description
+  >A job that is open for applications, with the facts that may be given to candidates: location, work arrangement, employment type and closing date.</description>
+    <enableActivities>false</enableActivities>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <label>Job Opening</label>
+    <nameField>
+        <label>Job Title</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>Job Openings</pluralLabel>
+    <sharingModel>Private</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

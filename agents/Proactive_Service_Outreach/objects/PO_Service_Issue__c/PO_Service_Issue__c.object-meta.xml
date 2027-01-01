@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Service Issue</label><pluralLabel>Service Issues</pluralLabel><description
+  >A known product fault, outage or delay that affects customers. Holds an internal summary, the wording approved for customers, and the product, keyword and dates used to find affected customers. Read by the Proactive_Service_Outreach agent.</description><nameField
+  ><label>Issue Title</label><type>Text</type></nameField><sharingModel
+  >Read</sharingModel><externalSharingModel
+  >Private</externalSharingModel><deploymentStatus
+  >Deployed</deploymentStatus><visibility>Public</visibility><enableActivities
+  >false</enableActivities><enableHistory>false</enableHistory><enableReports
+  >true</enableReports><enableSearch>true</enableSearch></CustomObject>

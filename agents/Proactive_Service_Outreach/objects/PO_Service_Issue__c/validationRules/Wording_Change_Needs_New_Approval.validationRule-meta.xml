@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Wording_Change_Needs_New_Approval</fullName><active>true</active><description
+  >Stops a change to approved wording from keeping its old approval.</description><errorConditionFormula
+  >AND(Wording_Approved__c, PRIORVALUE(Wording_Approved__c), OR(ISCHANGED(Customer_Wording__c), ISCHANGED(Customer_Subject__c)))</errorConditionFormula><errorDisplayField
+  >Wording_Approved__c</errorDisplayField><errorMessage
+  >Untick Wording Approved and save before you change the customer subject or wording. Then have it approved again.</errorMessage></ValidationRule>

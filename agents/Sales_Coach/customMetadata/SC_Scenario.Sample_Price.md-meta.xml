@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+<label>SAMPLE: Price objection</label>
+<protected>false</protected>
+<values>
+<field>Path_Order__c</field>
+<value xsi:type="xsd:double">20.0</value>
+</values>
+<values>
+<field>Active__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Sample__c</field>
+<value xsi:type="xsd:boolean">true</value>
+</values>
+<values>
+<field>Summary__c</field>
+<value
+      xsi:type="xsd:string"
+    >Second call with a finance director who likes Sample Scheduler but finds it too expensive.</value>
+</values>
+<values>
+<field>Seller_Goal__c</field>
+<value
+      xsi:type="xsd:string"
+    >Find out what is behind the price concern, and link the value to their own numbers. Offer no discount.</value>
+</values>
+<values>
+<field>Buyer_Name__c</field>
+<value xsi:type="xsd:string">Robin Sample</value>
+</values>
+<values>
+<field>Opening_Line__c</field>
+<value
+      xsi:type="xsd:string"
+    >Hi, Robin here. I read your offer, and to be honest, the price is much higher than I expected.</value>
+</values>
+<values>
+<field>Buyer_Profile__c</field>
+<value
+      xsi:type="xsd:string"
+    >Robin Sample is the finance director of Example Retail Group, a fictional company with 40 shops.
+Situation: overtime went up by a fifth this year, mostly because of late changes to the plan. Robin has to show savings within a year. Robin shares this only when asked what is behind the concern.
+Style: calm, sceptical, likes numbers. Asks for proof of every claim. Pushes back if the seller offers a discount at once or avoids the question. Never names the figure in the offer or a budget: the seller should know the offer.
+Agrees to go through the numbers together if the seller links the value to the overtime.</value>
+</values>
+<values>
+<field>Objections__c</field>
+<value
+      xsi:type="xsd:string"
+    >Another supplier offered me something similar for less.
+How do I know that it will save us anything?
+If you cannot lower the price today, I do not see how we can continue.</value>
+</values>
+</CustomMetadata>

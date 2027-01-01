@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Use_Working_Days__c</fullName><label>Use Working Days</label><description
+  >On: count Monday to Friday only. Off: count every calendar day. Public holidays are not taken out.</description><fieldManageability
+  >SubscriberControlled</fieldManageability><type>Checkbox</type><defaultValue
+  >true</defaultValue></CustomField>

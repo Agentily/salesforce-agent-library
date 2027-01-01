@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Complaint Setting</label><pluralLabel
+  >Complaint Settings</pluralLabel><description
+  >How the Complaint_Handling agent works out due dates. Only the Default record is used. The packaged values are samples: replace them with your own rules.</description><visibility
+  >Public</visibility></CustomObject>

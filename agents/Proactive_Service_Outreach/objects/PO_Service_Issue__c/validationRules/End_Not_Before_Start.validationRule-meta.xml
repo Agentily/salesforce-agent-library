@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >End_Not_Before_Start</fullName><active>true</active><description
+  >Keeps the matching period valid.</description><errorConditionFormula
+  >AND(NOT(ISBLANK(End__c)), End__c &lt; Start__c)</errorConditionFormula><errorDisplayField
+  >End__c</errorDisplayField><errorMessage
+  >The end can not be before the start.</errorMessage></ValidationRule>

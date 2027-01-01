@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Acknowledgement_Sent_Date_Is_Possible</fullName><active
+  >true</active><description
+  >The acknowledgement can only be recorded as sent on a day from the day the complaint was received until today.</description><errorConditionFormula
+  >AND(NOT(ISBLANK(Acknowledgement_Sent_Date__c)), OR(Acknowledgement_Sent_Date__c &lt; Received_Date__c, Acknowledgement_Sent_Date__c &gt; TODAY()))</errorConditionFormula><errorDisplayField
+  >Acknowledgement_Sent_Date__c</errorDisplayField><errorMessage
+  >The acknowledgement can only have been sent between the day the complaint was received and today.</errorMessage></ValidationRule>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName
+  >Wording_Approved__c</fullName><label>Wording Approved</label><description
+  >Ticked by the person who approves the customer subject and wording. No draft can be prepared without it.</description><type
+  >Checkbox</type><defaultValue>false</defaultValue></CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Good_Looks_Like__c</fullName>
+<label>What Good Looks Like</label>
+<description
+  >What a seller says or does to meet this criterion. Write things that can be seen in the seller's words.</description>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>LongTextArea</type>
+<length>32768</length>
+<visibleLines>6</visibleLines>
+</CustomField>

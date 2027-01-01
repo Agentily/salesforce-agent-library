@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Decision__c</fullName>
+    <description
+  >The decision a person made and recorded. The agent drafts a decision message only from this value. It never fills it in.</description>
+    <label>Decision</label>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Progressing</fullName>
+                <default>false</default>
+                <label>Progressing</label>
+            </value>
+            <value>
+                <fullName>Not Progressing</fullName>
+                <default>false</default>
+                <label>Not Progressing</label>
+            </value>
+            <value>
+                <fullName>Offer</fullName>
+                <default>false</default>
+                <label>Offer</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <type>Picklist</type>
+</CustomField>

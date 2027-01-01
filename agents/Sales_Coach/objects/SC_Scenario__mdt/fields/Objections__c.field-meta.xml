@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Objections__c</fullName>
+<label>Objections</label>
+<description
+  >Objections the buyer raises, one per line, in order. The first comes with the seller's second message, then one with every second message.</description>
+<fieldManageability>SubscriberControlled</fieldManageability>
+<type>LongTextArea</type>
+<length>32768</length>
+<visibleLines>6</visibleLines>
+</CustomField>

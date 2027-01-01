@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label
+  >Service Outreach</label><pluralLabel
+  >Service Outreach</pluralLabel><description
+  >An update prepared for one customer about one service issue, or a note of why the customer was skipped. Created by the Proactive_Service_Outreach agent for a person to review. Nothing is sent from it.</description><nameField
+  ><label>Outreach Number</label><type>AutoNumber</type><displayFormat
+    >SO-{00000}</displayFormat></nameField><sharingModel
+  >Private</sharingModel><externalSharingModel
+  >Private</externalSharingModel><deploymentStatus
+  >Deployed</deploymentStatus><visibility>Public</visibility><enableActivities
+  >false</enableActivities><enableHistory>false</enableHistory><enableReports
+  >true</enableReports><enableSearch>true</enableSearch></CustomObject>
